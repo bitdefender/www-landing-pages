@@ -208,14 +208,6 @@ header .header .account-menu {
 header .header .account-menu[hidden] {
   display: none;
 }
-header .header .account-menu .account-menu__title {
-  margin: 0;
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
 header .header .account-menu .account-menu__list {
   margin: 0;
   padding: 8px;
@@ -249,6 +241,16 @@ header .header .account-menu .account-menu__link:disabled {
 }
 header .header .account-menu .account-menu__icon {
   flex-shrink: 0;
+}
+
+header .header .account-menu .account-menu__title,
+header#headerBlue .account-menu .account-menu__title {
+  margin: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 /* stylelint-disable property-no-unknown -- CSS anchor positioning is newer than the linter's property list */

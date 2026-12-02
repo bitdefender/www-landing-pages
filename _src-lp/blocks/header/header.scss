@@ -263,15 +263,6 @@ header .header .account-menu {
     display: none;
   }
 
-  .account-menu__title {
-    margin: 0;
-    padding: 16px 16px 12px;
-    border-bottom: 1px solid #f0f0f0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.5;
-  }
-
   .account-menu__list {
     margin: 0;
     padding: 8px;
@@ -311,6 +302,17 @@ header .header .account-menu {
   .account-menu__icon {
     flex-shrink: 0;
   }
+}
+
+// #headerBlue is listed because its p reset would win otherwise
+header .header .account-menu .account-menu__title,
+header#headerBlue .account-menu .account-menu__title {
+  margin: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 // anchored to its trigger (the popovertarget button is its implicit anchor):
