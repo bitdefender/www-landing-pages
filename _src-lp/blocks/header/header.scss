@@ -299,8 +299,11 @@ header .header .account-menu {
     }
   }
 
+  // its svg fills it (.icon svg)
   .account-menu__icon {
     flex-shrink: 0;
+    width: 24px;
+    height: 24px;
   }
 }
 
