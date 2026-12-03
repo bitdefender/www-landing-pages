@@ -2,13 +2,13 @@ import { decorateIcons2 } from '../../scripts/lib-franklin.js';
 import { getDefaultLanguage } from '../../scripts/target.js';
 
 // LPs have no string translations; these match the www.bitdefender.com mega menu
-// (the AEM i18n dictionaries)
 const TEXTS = {
   en: ['Hello', 'Bitdefender Account', 'Sessions', 'Settings', 'Log out'],
   de: ['Hallo', 'Bitdefender-Konto', 'Sitzungen', 'Einstellungen', 'Abmelden'],
   es: ['Hola', 'Cuenta de Bitdefender', 'Sesiones', 'Configuración', 'Cerrar sesión'],
   fr: ['Bonjour', 'Compte Bitdefender', 'Session', 'Paramètres', 'Se déconnecter'],
   it: ['Salve', 'Account Bitdefender', 'Sessioni', 'Impostazioni', 'Esci'],
+  ja: ['こんにちは', 'Bitdefender アカウント', 'セッション', '設定', 'ログアウト'],
   nl: ['Hallo', 'Bitdefender-account', 'Sessies', 'Instellingen', 'Afmelden'],
   'pt-br': ['Olá', 'Conta Bitdefender', 'Sessões', 'Configurações', 'Sair'],
   'pt-pt': ['Olá', 'Conta Bitdefender', 'Sessão', 'Definições', 'Terminar sessão'],
@@ -19,7 +19,7 @@ const TEXTS = {
 
 // LP languages (Constants.LOCALISATIONS) whose texts go by another key; be pages are en-us
 const TEXTS_KEY = {
-  au: 'en', be: 'en', uk: 'en', br: 'pt-br', pt: 'pt-pt', se: 'sv',
+  au: 'en', be: 'en', uk: 'en', br: 'pt-br', jp: 'ja', pt: 'pt-pt', se: 'sv',
 };
 
 /**

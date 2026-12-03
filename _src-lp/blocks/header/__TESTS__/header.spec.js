@@ -159,6 +159,9 @@ describe('account menu texts', () => {
     expect(getAccountMenuTexts('br').settings).toBe('Configurações');
     expect(getAccountMenuTexts('pt').settings).toBe('Definições');
     expect(getAccountMenuTexts('zh-tw').logout).toBe('登出');
+    expect(getAccountMenuTexts('jp')).toEqual({
+      hello: 'こんにちは', account: 'Bitdefender アカウント', sessions: 'セッション', settings: '設定', logout: 'ログアウト',
+    });
     expect(getAccountMenuTexts('be').logout).toBe('Log out');
     expect(getAccountMenuTexts('xx').logout).toBe('Log out');
   });
