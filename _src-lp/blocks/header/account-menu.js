@@ -1,20 +1,21 @@
 import { decorateIcons2 } from '../../scripts/lib-franklin.js';
 import { getDefaultLanguage } from '../../scripts/target.js';
 
-// LPs have no string translations; these match the www.bitdefender.com mega menu
+// LPs have no string translations; these match the www.bitdefender.com mega menu. The greeting
+// marks where the name goes with {NAME}, as each language needs
 const TEXTS = {
-  en: ['Hello', 'Bitdefender Account', 'Sessions', 'Settings', 'Log out'],
-  de: ['Hallo', 'Bitdefender-Konto', 'Sitzungen', 'Einstellungen', 'Abmelden'],
-  es: ['Hola', 'Cuenta de Bitdefender', 'Sesiones', 'Configuración', 'Cerrar sesión'],
-  fr: ['Bonjour', 'Compte Bitdefender', 'Session', 'Paramètres', 'Se déconnecter'],
-  it: ['Salve', 'Account Bitdefender', 'Sessioni', 'Impostazioni', 'Esci'],
-  ja: ['こんにちは', 'Bitdefender アカウント', 'セッション', '設定', 'ログアウト'],
-  nl: ['Hallo', 'Bitdefender-account', 'Sessies', 'Instellingen', 'Afmelden'],
-  'pt-br': ['Olá', 'Conta Bitdefender', 'Sessões', 'Configurações', 'Sair'],
-  'pt-pt': ['Olá', 'Conta Bitdefender', 'Sessão', 'Definições', 'Terminar sessão'],
-  ro: ['Salut', 'Bitdefender Cont', 'Sesiuni', 'Setări', 'Deconectare'],
-  sv: ['Hej', 'Bitdefender-konto', 'Sessioner', 'Inställningar', 'Logga ut'],
-  'zh-tw': ['您好', 'Bitdefender 帳戶', '工作階段', '設定', '登出'],
+  en: ['Hello, {NAME}', 'Bitdefender Account', 'Sessions', 'Settings', 'Log out'],
+  de: ['Hallo, {NAME}', 'Bitdefender-Konto', 'Sitzungen', 'Einstellungen', 'Abmelden'],
+  es: ['Hola, {NAME}', 'Cuenta de Bitdefender', 'Sesiones', 'Configuración', 'Cerrar sesión'],
+  fr: ['Bonjour, {NAME}', 'Compte Bitdefender', 'Session', 'Paramètres', 'Se déconnecter'],
+  it: ['Salve, {NAME}', 'Account Bitdefender', 'Sessioni', 'Impostazioni', 'Esci'],
+  ja: ['こんにちは、{NAME}さん', 'Bitdefender アカウント', 'セッション', '設定', 'ログアウト'],
+  nl: ['Hallo, {NAME}', 'Bitdefender-account', 'Sessies', 'Instellingen', 'Afmelden'],
+  'pt-br': ['Olá, {NAME}', 'Conta Bitdefender', 'Sessões', 'Configurações', 'Sair'],
+  'pt-pt': ['Olá, {NAME}', 'Conta Bitdefender', 'Sessão', 'Definições', 'Terminar sessão'],
+  ro: ['Salut, {NAME}', 'Bitdefender Cont', 'Sesiuni', 'Setări', 'Deconectare'],
+  sv: ['Hej, {NAME}', 'Bitdefender-konto', 'Sessioner', 'Inställningar', 'Logga ut'],
+  'zh-tw': ['您好，{NAME}', 'Bitdefender 帳戶', '工作階段', '設定', '登出'],
 };
 
 // LP languages (Constants.LOCALISATIONS) whose texts go by another key; be pages are en-us
@@ -71,7 +72,7 @@ export default function createAccountMenu({
   id, initials, name, user,
 }) {
   const texts = getAccountMenuTexts();
-  const greeting = `${texts.hello}, ${name}`;
+  const greeting = texts.hello.replaceAll('{NAME}', () => name);
 
   const button = document.createElement('button');
   button.type = 'button';

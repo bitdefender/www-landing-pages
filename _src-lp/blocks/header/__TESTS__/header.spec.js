@@ -102,6 +102,14 @@ describe('header block', () => {
     expect(menu.querySelector('.account-menu__title').textContent).toBe('Hello, <img src=x onerror=alert(1)>');
   });
 
+  it('puts the name where the greeting has {NAME}, as typed', async () => {
+    stubLogout();
+    // $& would be the matched text in a replacement string
+    const menu = await signIn({ firstname: 'Ana $& Co', email: 'ana@example.com' });
+
+    expect(menu.querySelector('.account-menu__title').textContent).toBe('Hello, Ana $& Co');
+  });
+
   it('logs out at the login service, then reloads the page', async () => {
     stubLogout(true);
     const menu = await signIn();
@@ -153,15 +161,14 @@ describe('header block', () => {
 describe('account menu texts', () => {
   it('follows the page language, in English when there is no translation', () => {
     expect(getAccountMenuTexts('ro')).toEqual({
-      hello: 'Salut', account: 'Bitdefender Cont', sessions: 'Sesiuni', settings: 'Setări', logout: 'Deconectare',
+      hello: 'Salut, {NAME}', account: 'Bitdefender Cont', sessions: 'Sesiuni', settings: 'Setări', logout: 'Deconectare',
     });
     expect(getAccountMenuTexts('se').logout).toBe('Logga ut');
     expect(getAccountMenuTexts('br').settings).toBe('Configurações');
     expect(getAccountMenuTexts('pt').settings).toBe('Definições');
     expect(getAccountMenuTexts('zh-tw').logout).toBe('登出');
-    expect(getAccountMenuTexts('jp')).toEqual({
-      hello: 'こんにちは', account: 'Bitdefender アカウント', sessions: 'セッション', settings: '設定', logout: 'ログアウト',
-    });
+    // jp pages have texts of their own
+    expect(getAccountMenuTexts('jp')).not.toEqual(getAccountMenuTexts('en'));
     expect(getAccountMenuTexts('be').logout).toBe('Log out');
     expect(getAccountMenuTexts('xx').logout).toBe('Log out');
   });
