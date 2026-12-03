@@ -4,6 +4,7 @@ import {
 } from '../../scripts/utils.js';
 import { getDefaultLanguage } from '../../scripts/target.js';
 import userPromise from '../../scripts/user.js';
+import createAccountMenu from './account-menu.js';
 
 /**
  * signs in users that Login already has signed in, without a prompt (once per tab),
@@ -53,28 +54,34 @@ function getUserInitials(firstname, email) {
 }
 
 /**
- * replaces the header's Central links with the signed-in user's avatar,
- * like the www.bitdefender.com mega menu
+ * replaces the header's Central links with the signed-in user's avatar, which
+ * opens the account menu, like the www.bitdefender.com mega menu
  * @param {Element} block The header block element
  * @param {{firstname?: string, email?: string} | null} userData
  */
-function showUserAvatar(block, userData) {
+async function showUserAvatar(block, userData) {
   const initials = userData && getUserInitials(userData.firstname, userData.email);
   if (!initials) {
     return;
   }
 
-  block.querySelectorAll('a[href]').forEach((link) => {
-    if (!isCentralLink(link.href)) {
-      return;
-    }
+  const user = await userPromise;
+  const centralLinks = [...block.querySelectorAll('a[href]')].filter((link) => isCentralLink(link.href));
 
-    // screen readers keep the authored text, the hover shows who is signed in
-    link.setAttribute('aria-label', link.textContent.trim());
-    link.title = userData.firstname || userData.email;
-    link.textContent = initials;
-    link.classList.add('user-avatar');
+  centralLinks.forEach((link, index) => {
+    const { button, panel } = createAccountMenu({
+      id: `account-menu-${index}`,
+      initials,
+      name: userData.firstname || userData.email,
+      user,
+    });
+    link.replaceWith(button, panel);
   });
+
+  // the menu's links are new: give them the visitor IDs the header's links got (others are skipped)
+  if (centralLinks.length) {
+    adobeMcAppendVisitorId('header');
+  }
 }
 
 /**

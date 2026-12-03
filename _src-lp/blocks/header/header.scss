@@ -218,10 +218,10 @@ header#headerBlue {
   }
 }
 
-// the Central link with the signed-in user's initials, like the www.bitdefender.com avatar;
-// #headerBlue is listed because its link color would win otherwise
-header .header a.user-avatar,
-header#headerBlue a.user-avatar {
+// the signed-in user's initials in place of the Central link, like the www.bitdefender.com avatar;
+// it opens the account menu. #headerBlue is listed because its link color would win otherwise
+header .header .user-avatar,
+header#headerBlue .user-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -234,11 +234,101 @@ header#headerBlue a.user-avatar {
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 
   &:hover {
     color: #fff;
   }
 }
+
+// the account menu the avatar opens; a popover, so it renders in the top layer
+header .header .account-menu {
+  // popovers are fixed already; browsers without the Popover API need it for the script-placed position
+  position: fixed;
+  z-index: 1000;
+  inset: auto;
+  margin: 0;
+  inline-size: min(350px, 100vw - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 10%);
+  color: #3c3c3c;
+  text-align: left;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .account-menu__list {
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+  }
+
+  .account-menu__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: #006eff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: #f0f0f0;
+      color: #006eff;
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  // its svg fills it (.icon svg)
+  .account-menu__icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// #headerBlue is listed because its p reset would win otherwise
+header .header .account-menu .account-menu__title,
+header#headerBlue .account-menu .account-menu__title {
+  margin: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+// anchored to its trigger (the popovertarget button is its implicit anchor):
+// below it, right-aligned, flipping when it would leave the viewport
+/* stylelint-disable property-no-unknown -- CSS anchor positioning is newer than the linter's property list */
+@supports (position-area: block-end) {
+  header .header .account-menu {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block;
+    margin-block-start: 0.75rem;
+  }
+}
+/* stylelint-enable property-no-unknown */
 
 @media screen and (width >=768px) {
   header#headerBlue a {
@@ -264,8 +354,8 @@ header#headerBlue a.user-avatar {
 }
 
 @media screen and (width >=1200px) {
-  header .header a.user-avatar,
-  header#headerBlue a.user-avatar {
+  header .header .user-avatar,
+  header#headerBlue .user-avatar {
     width: 45px;
     height: 45px;
   }

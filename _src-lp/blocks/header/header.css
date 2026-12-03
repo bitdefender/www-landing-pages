@@ -168,8 +168,8 @@ header#headerBlue.biggerLogo a img {
   height: 35px;
 }
 
-header .header a.user-avatar,
-header#headerBlue a.user-avatar {
+header .header .user-avatar,
+header#headerBlue .user-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,12 +182,88 @@ header#headerBlue a.user-avatar {
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
-header .header a.user-avatar:hover,
-header#headerBlue a.user-avatar:hover {
+header .header .user-avatar:hover,
+header#headerBlue .user-avatar:hover {
   color: #fff;
 }
 
+header .header .account-menu {
+  position: fixed;
+  z-index: 1000;
+  inset: auto;
+  margin: 0;
+  inline-size: min(350px, 100vw - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  color: #3c3c3c;
+  text-align: left;
+}
+header .header .account-menu[hidden] {
+  display: none;
+}
+header .header .account-menu .account-menu__list {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+header .header .account-menu .account-menu__link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #006eff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+header .header .account-menu .account-menu__link:hover, header .header .account-menu .account-menu__link:focus-visible {
+  background-color: #f0f0f0;
+  color: #006eff;
+}
+header .header .account-menu .account-menu__link:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+header .header .account-menu .account-menu__icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+header .header .account-menu .account-menu__title,
+header#headerBlue .account-menu .account-menu__title {
+  margin: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* stylelint-disable property-no-unknown -- CSS anchor positioning is newer than the linter's property list */
+@supports (position-area: block-end) {
+  header .header .account-menu {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block;
+    margin-block-start: 0.75rem;
+  }
+}
+/* stylelint-enable property-no-unknown */
 @media screen and (width >= 768px) {
   header#headerBlue a {
     text-align: left;
@@ -206,8 +282,8 @@ header#headerBlue a.user-avatar:hover {
   }
 }
 @media screen and (width >= 1200px) {
-  header .header a.user-avatar,
-  header#headerBlue a.user-avatar {
+  header .header .user-avatar,
+  header#headerBlue .user-avatar {
     width: 45px;
     height: 45px;
   }
