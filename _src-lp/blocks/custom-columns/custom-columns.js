@@ -12,9 +12,13 @@ export default function decorate(block) {
       .filter(Boolean);
 
     if (styles.length) {
-      table.classList?.add(...styles);
+      const validStyles = styles.filter((style) => typeof style === 'string'
+    && /^[a-zA-Z0-9_-]+$/.test(style));
 
-      firstRow.remove();
+      if (validStyles.length) {
+        table.classList?.add(...validStyles);
+        firstRow.remove();
+      }
     }
 
     const headingRow = table.querySelector('tr');
