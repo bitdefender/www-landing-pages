@@ -32,6 +32,9 @@ const pushPageLoadedEvent = () => {
 export const sendAnalyticsPageEvent = async () => {
   const DEFAULT_LANGUAGE = getDefaultLanguage();
   window.adobeDataLayer = window.adobeDataLayer || [];
+  // Cloudflare's bot classification for trafficClassification: the worker's cookies,
+  // or its /botmv call, started now so it runs alongside the awaits below
+  const botManagement = userObject.botManagement;
   const { pageName, sections } = await getPageNameAndSections();
   const pageLoadStartedEvent = new PageLoadStartedEvent(
     page,
@@ -46,6 +49,8 @@ export const sendAnalyticsPageEvent = async () => {
       language: navigator.language || navigator.userLanguage || DEFAULT_LANGUAGE,
       experimentDetails: (await getTargetExperimentDetails()) ?? getExperimentDetails(),
     },
+    {},
+    await botManagement,
   );
 
   // send cdp data
