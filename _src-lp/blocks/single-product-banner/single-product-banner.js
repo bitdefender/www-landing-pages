@@ -73,6 +73,7 @@ export default function decorate(block) {
     }
     const selectorBoxOptions = ['yearly', 'monthly'];
     const selectorBoxTexts = Array.from(tablePrices.querySelectorAll('td')).map((td) => td.innerHTML);
+    tablePrices.style.display = 'none';
 
     productsAsList.forEach((prod) => updateProductsList(prod));
 
