@@ -24,6 +24,7 @@ export default function decorate(block) {
 
   const tablePrices = contentRightEl.querySelector('table');
   const tableBuybtn = contentRightEl.querySelector('table:last-of-type');
+  tableBuybtn.style.display = 'none';
   const buyButtonText = tableBuybtn.textContent;
   const priceOutput = hasDefaultPrices ? document.createElement('div') : tablePrices;
   const buyOutput = hasDefaultPrices ? document.createElement('div') : tableBuybtn;
