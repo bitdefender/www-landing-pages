@@ -9,13 +9,12 @@ export default function decorate(block) {
       .toLowerCase()
       .split(',')
       .map((style) => style.trim())
-      .filter(Boolean);
+      .filter((style) => /^[a-z]+(?:-[a-z]+)*$/.test(style));
 
-    if (styles.length) {
-      table.classList?.add(...styles);
+    if (!styles.some((style) => style.endsWith('-style'))) return;
 
-      firstRow.remove();
-    }
+    table.classList.add(...styles);
+    firstRow.remove();
 
     const headingRow = table.querySelector('tr');
 

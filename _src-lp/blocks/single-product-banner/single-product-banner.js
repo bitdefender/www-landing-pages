@@ -24,6 +24,7 @@ export default function decorate(block) {
 
   const tablePrices = contentRightEl.querySelector('table');
   const tableBuybtn = contentRightEl.querySelector('table:last-of-type');
+  tableBuybtn.style.display = 'none';
   const buyButtonText = tableBuybtn.textContent;
   const priceOutput = hasDefaultPrices ? document.createElement('div') : tablePrices;
   const buyOutput = hasDefaultPrices ? document.createElement('div') : tableBuybtn;
@@ -73,6 +74,7 @@ export default function decorate(block) {
     }
     const selectorBoxOptions = ['yearly', 'monthly'];
     const selectorBoxTexts = Array.from(tablePrices.querySelectorAll('td')).map((td) => td.innerHTML);
+    tablePrices.style.display = 'none';
 
     productsAsList.forEach((prod) => updateProductsList(prod));
 
