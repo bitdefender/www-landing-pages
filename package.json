@@ -62,9 +62,9 @@
     "@repobit/dex-constants": "^2.7.0",
     "@repobit/dex-data-layer": "^2.5.1",
     "@repobit/dex-launch": "^3.0.145",
-    "@repobit/dex-store": "^1.6.52",
-    "@repobit/dex-store-elements": "^2.1.22",
-    "@repobit/dex-system-design": "0.25.11",
+    "@repobit/dex-store": "^2.0.3",
+    "@repobit/dex-store-elements": "^3.0.3",
+    "@repobit/dex-system-design": "5.4.0",
     "@repobit/dex-target": "^2.17.12",
     "@repobit/dex-utils": "^2.8.0"
   },
