@@ -12,6 +12,28 @@ import {
   loadCSS,
 } from '../../scripts/lib-franklin.js';
 
+// Authors link www-websites fragments on its preview host (main--www-websites--bitdefender.aem.page).
+// On the live site the same fragments and /_src code are served from our own origin, so load them
+// from there: otherwise every page view puts dozens of requests on the AEM preview tier and shows
+// unpublished www-websites content. Preview and localhost keep the authored host.
+const LIVE_HOSTS = ['www.bitdefender.com'];
+const WWW_WEBSITES_AEM_HOST = /^[a-z0-9-]+--www-websites--bitdefender\.(aem|hlx)\.(page|live)$/i;
+
+/**
+ * Resolves an authored fragment link to the URL to load it from.
+ * @param {string} path the authored link
+ * @param {Location|URL} [location] the current page's location
+ * @returns {string} absolute fragment URL, without a trailing slash
+ */
+export function resolveFragmentUrl(path, location = window.location) {
+  const url = new URL(path, location.href);
+  if (LIVE_HOSTS.includes(location.hostname) && WWW_WEBSITES_AEM_HOST.test(url.hostname)) {
+    url.protocol = location.protocol;
+    url.host = location.host;
+  }
+  return url.href.replace(/\/$/, '');
+}
+
 /**
    * Loads a fragment.
    * @param {string} path The path to the fragment
@@ -113,8 +135,8 @@ async function loadFragment(path) {
 
 export default async function decorate(block) {
   const link = block.querySelector('a');
-  const path = link ? link.getAttribute('href') : block.textContent.trim();
-  const fragment = await loadFragment(path);
+  const authoredPath = link ? link.getAttribute('href') : block.textContent.trim();
+  const fragment = authoredPath ? await loadFragment(resolveFragmentUrl(authoredPath)) : null;
   if (fragment) {
     const fragmentSection = fragment.querySelector(':scope .section');
     if (fragmentSection) {

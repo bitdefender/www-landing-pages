@@ -15,6 +15,17 @@ import {
 const page = await pagePromise;
 const target = await targetPromise;
 const userObject = await userPromise;
+
+/**
+ * no page loaded event while user.login() is redirecting to Login (see the header block),
+ * the page is tracked once the user comes back
+ */
+const pushPageLoadedEvent = () => {
+  if (!window.BD?.loginAttempted) {
+    AdobeDataLayerService.push(new PageLoadedEvent());
+  }
+};
+
 /**
  * Sends the page load started event to the Adobe Data Layer
  */
@@ -106,6 +117,9 @@ export async function sendAnalyticsUserInfo() {
         method: 'POST',
         headers,
       });
+      // Chrome keeps this cross-origin request open until its body is read,
+      // which stops Lighthouse/PSI from ever seeing the network go idle.
+      await response.text();
 
       if (response.ok) {
         const rhv = response.headers.get('BDUSRH_8D053E77FD604F168345E0F77318E993');
@@ -126,10 +140,12 @@ export async function sendAnalyticsUserInfo() {
   // Remove properties that are undefined
   Object.keys(user).forEach((key) => user[key] === undefined && delete user[key]);
 
-  window?.adobeDataLayer.push({
-    event: 'user detected',
-    user,
-  });
+  if (typeof window !== 'undefined' && window.adobeDataLayer) {
+    window.adobeDataLayer.push({
+      event: 'user detected',
+      user,
+    });
+  }
 }
 
 const analyticsProducts = [];
@@ -279,7 +295,7 @@ export async function sendAnalyticsProducts(product, region) {
   if (
     productsInAdobe.length === initCount
     && (
-      getMetadata('allowdatracking')
+      getMetadata('allowdatatracking')
       || !(getMetadata('trialbuylinks') || window.trialLinksExist)
     )
   ) {
@@ -291,7 +307,7 @@ export async function sendAnalyticsProducts(product, region) {
       AdobeDataLayerService.push(new CdpEvent(cdpData));
     }
 
-    AdobeDataLayerService.push(new PageLoadedEvent());
+    pushPageLoadedEvent();
     document.dispatchEvent(new Event(GLOBAL_EVENTS.PAGE_LOADED));
   }
 }
@@ -316,7 +332,7 @@ export async function sendAnalyticsPageLoadedEvent(force = false) {
     if (cdpData) {
       AdobeDataLayerService.push(new CdpEvent(cdpData));
     }
-    AdobeDataLayerService.push(new PageLoadedEvent());
+    pushPageLoadedEvent();
     document.dispatchEvent(new Event(GLOBAL_EVENTS.PAGE_LOADED));
   }
 }

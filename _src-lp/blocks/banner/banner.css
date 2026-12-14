@@ -12,7 +12,7 @@
 }
 
 .section.banner-container p:not(.button-container) {
-  width: 90%;
+  width: 100%;
   font-size: var(--body-font-size-xs);
   line-height: var(--body-line-height-xs);
 }
@@ -178,8 +178,8 @@
 }
 
 .section.banner-container.bck-half .block {
-  background-position: right center !important;
-  background-size: 50% auto !important;
+  background-position: right 2em center !important;
+  background-size: 45% auto !important;
 }
 
 .section.banner-container.bck-half2 .block {
@@ -187,7 +187,8 @@
   background-size: 60% auto !important;
 }
 
-.section.banner-container.bckimg-small-right:not(.right-content-v2) h1::before, .section.banner-container.bck-half h1::before, .section.banner-container.bck-half2 h1::before {
+.section.banner-container:is(.bckimg-small, .bckimg-small-right, [data-corners=round]) .block .content-column::before,
+.section.banner-container[data-corners=round] .block .content-column::before {
   content: "Trusted. Always.";
   font-size: 23px;
   line-height: 29px;
@@ -198,11 +199,11 @@
   margin: 0 0 1em;
 }
 
-.section.banner-container.remove-trusted h1::before, .section.banner-container.text-center-bottom h1::before {
+.section.banner-container.remove-trusted .block .content-column::before {
   display: none !important;
 }
 
-.section.banner-container[data-text-color=white] h1::before {
+.section.banner-container:is(.bckimg-small, .bckimg-small-right)[data-text-color=white] .block .content-column::before {
   color: white !important;
 }
 
@@ -223,7 +224,9 @@
   margin-left: 10px;
   margin-right: 10px;
   margin-top: 0;
-  font: normal normal bold 18px/21px Arial, sans-serif;
+  font-size: var(--body-font-size-s);
+  line-height: var(--body-line-height-s);
+  font-weight: bold;
   gap: 5px;
 }
 
@@ -269,9 +272,8 @@
 }
 
 .section.banner-container.hasslide .block h1 {
-  font-family: "IBM Plex Sans", sans-serif;
-  font-size: 48px;
-  line-height: 60px;
+  font-size: var(--body-font-size-xl);
+  line-height: var(--body-line-height-xl);
   font-weight: normal;
   padding: 0;
   margin: 0;
@@ -300,7 +302,9 @@
 }
 
 .section.banner-container.new-2024 .banner h3 {
-  font: normal normal bold 24px/28px Arial, sans-serif;
+  font-size: var(--body-font-size-m2);
+  line-height: var(--body-line-height-m2);
+  font-weight: bold;
   letter-spacing: 0;
   text-align: left;
 }
@@ -628,10 +632,20 @@
 /* animated text */
 .section.banner-container .animated_text {
   height: 40px;
-  width: 100%;
   position: relative;
   overflow: hidden;
   margin-top: 6px;
+}
+
+.section.banner-container[data-align=left] .animated_text {
+  height: 47px;
+  max-width: 530px !important;
+  display: inline-block;
+  top: 7px;
+}
+
+.section.banner-container[data-align=left] .animated_text span {
+  top: 59px;
 }
 
 .section.banner-container .animated_text span {
@@ -690,8 +704,9 @@
   border-radius: 100%;
   border: 3px solid white;
   position: absolute;
-  right: 5em;
-  top: -2em;
+  right: 3em;
+  top: 1em;
+  margin-top: 0;
   width: 90px;
   height: 90px;
   display: flex;
@@ -700,6 +715,14 @@
   z-index: 1;
   transform: rotate(-9deg);
   padding: 0;
+}
+
+.section.banner-container.red-pill.blue-pill #greenPillBox {
+  background-color: #006EFF;
+}
+
+.section.banner-container[data-padding-top="4"].red-pill #greenPillBox {
+  top: -2.5em;
 }
 
 .section.banner-container.red-pill #greenPillBox:hover {
@@ -863,6 +886,11 @@
   font-weight: 600;
 }
 
+/* keep the [discounted_price] span inline inside the monthly price box terms text */
+.section.banner-container #pricesBox.monthly .terms span {
+  display: inline;
+}
+
 .section.banner-container.white-btn-2nd #pricesBox .buy_box a:nth-of-type(2) {
   color: white;
   border: 1px solid white;
@@ -875,12 +903,30 @@
   transition: opacity 0.2s;
 }
 
+.section.banner-container.add-trusted .content-column::before,
+.section.banner-container.add-trusted[data-image-cover] .banner .row > div:first-child::before {
+  content: "Trusted. Always.";
+  font-size: 23px;
+  line-height: 29px;
+  font-weight: bold;
+  letter-spacing: 0;
+  color: #006EFF;
+  display: block;
+  margin: 0 0 1em;
+}
+
+.section.banner-container[data-align=left] .block div {
+  width: 100%;
+  padding: 0 5px !important;
+}
+
 .section.banner-container.hasslide {
   z-index: 9;
 }
 
 .section.banner-container.hasslide .block div {
   margin: 0 auto;
+  padding: 0;
 }
 
 .section.banner-container.hasslide .block div.animated_text {
@@ -954,6 +1000,20 @@
   align-items: center;
   display: flex;
   gap: 5px;
+}
+
+.section.banner-container.new-green-pill #greenPillBox > span {
+  display: block;
+}
+
+.section.banner-container.new-green-pill #greenPillBox > span span:not(.icon) {
+  display: inline;
+}
+
+.section.banner-container.new-green-pill #greenPillBox > span > .icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 5px;
 }
 
 .section.banner-container.new-green-pill #greenPillBox .icon {
@@ -1458,7 +1518,9 @@
   }
   .section.banner-container #pricesBox .terms {
     margin: 5px 0 10px;
-    font: normal normal normal 14px/16px Arial, sans-serif;
+    font-size: var(--body-font-size-xs2);
+    line-height: var(--body-line-height-xs2);
+    font-weight: normal;
   }
   .section.banner-container #pricesBox .terms p {
     font-size: 12px;
@@ -1540,9 +1602,6 @@
   }
 }
 @media screen and (width <= 1200px) {
-  .section.banner-container.red-pill #greenPillBox {
-    right: 4em;
-  }
   /* Buttons Box Responsive */
   .section.banner-container .buttons-box .row {
     flex-direction: column;
@@ -1567,18 +1626,10 @@
     line-height: 1.2;
   }
 }
-@media screen and (width <= 1000px) {
-  .section.banner-container.red-pill #greenPillBox {
-    right: 2em;
-    top: -3em;
-  }
+.section.banner-container.bckimg-small-right[data-image-cover=small-right] .banner {
+  background-size: 70%;
 }
-@media screen and (width <= 830px) {
-  .section.banner-container.red-pill #greenPillBox {
-    right: 1em;
-    top: -3em;
-  }
-}
+
 @media screen and (width <= 767px) {
   .section.banner-container[data-image-cover=small-right] .banner {
     background-image: unset !important;
@@ -1593,6 +1644,7 @@
   }
   .section.banner-container.bckimg-small-right .banner p.button-container a, .section.banner-container.bckimg-small .banner p.button-container a {
     width: 100%;
+    text-align: center !important;
   }
   .section.banner-container.bckimg-small-right:not(.right-content-v2) .banner::before {
     display: none;
@@ -1613,12 +1665,11 @@
     text-align: left !important;
     border-radius: unset;
   }
-  .section.banner-container.bckimg-small-right:not(.right-content-v2) h1::before, .section.banner-container.bck-half h1::before, .section.banner-container.bck-half2 h1::before {
-    content: "Trusted. Always.";
+  .section.banner-container:is(.bckimg-small, .bckimg-small-right, [data-corners=round]) .block .content-column::before, .section.banner-container[data-corners=round] .block .content-column::before {
     text-align: left;
     margin: 1em 0 10px;
   }
-  .section.banner-container.bck-half h1::before, .section.banner-container.bck-half2 h1::before {
+  .section.banner-container.bck-half .content-column::before, .section.banner-container.bck-half2 .content-column::before {
     margin-top: 0;
   }
   .section.banner-container.bck-half .block, .section.banner-container.bck-half2 .block {
@@ -1628,8 +1679,8 @@
     background-color: transparent !important;
   }
   .section.banner-container .bck-img {
-    border-radius: 20px;
-    width: 96%;
+    border-radius: 0;
+    width: 100%;
     overflow: hidden;
     margin: 0 auto;
   }
@@ -1677,8 +1728,7 @@
     width: 90%;
   }
   .section.banner-container.red-pill #greenPillBox {
-    right: 2em;
-    top: -1em;
+    top: 2em;
   }
   /* Buttons Box Mobile Responsive */
   .section.banner-container .buttons-box .col-xl-1 {
@@ -1697,8 +1747,13 @@
     margin-left: 0;
   }
   .section.banner-container.red-pill .banner img {
-    width: 70%;
+    width: 90%;
     margin-top: 2em;
+  }
+  .section.banner-container.bf25 .banner img {
+    width: 70%;
+    margin-top: 1em;
+    margin-right: 5em;
   }
   .section.banner-container.red-pill .banner .content-column img {
     width: 70%;
@@ -1707,6 +1762,7 @@
   .section.section.banner-container.hasslide .block > div {
     text-align: left;
     width: 100%;
+    padding: 0 16px;
   }
   .section.banner-container.hasslide .block div * {
     text-align: left !important;
@@ -1716,6 +1772,13 @@
     font-size: var(--body-font-size-m3);
     line-height: var(--body-line-height-m3);
     text-align: center;
+  }
+  .section.banner-container:is(.bckimg-small, .bckimg-small-right) .block *, .section.banner-container[data-corners=round] .block * {
+    text-align: left !important;
+  }
+  .section.banner-container.bckimg-small .banner p.variation, .section.banner-container.bckimg-small-right .banner p.variation {
+    width: auto;
+    text-align: left;
   }
   .section.banner-container .banner h4 {
     font-size: var(--body-font-size-s2);
@@ -1848,21 +1911,28 @@
     margin: 1rem 0;
   }
   .section.banner-container .banner #lidlBox a.red-buy-button img {
-    max-height: 25px;
+    max-height: 26px;
     width: auto;
   }
   .section.banner-container #pricesBox .d-flex {
     justify-content: center;
+    width: 100vw;
+  }
+  .section.banner-container #pricesBox .d-flex.prod-save {
+    width: auto;
   }
   .section.banner-container.new-2024.v2 #pricesBox .d-flex {
     justify-content: left;
+    text-align: center;
   }
   .section.banner-container #pricesBox .d-flex p {
     margin: 0 10px 0 0;
   }
   .section.banner-container #pricesBox .d-flex span.prod-oldprice {
     text-decoration: line-through;
-    font: normal normal normal 18px/21px Arial, sans-serif;
+    font-size: var(--body-font-size-s);
+    line-height: var(--body-line-height-s);
+    font-weight: normal;
   }
   .section.banner-container #pricesBox .d-flex span.prod-newprice {
     font-size: var(--heading-font-size-l);
@@ -1877,6 +1947,7 @@
   .section.banner-container.new-2024.v2 #pricesBox .d-flex .variation {
     font-size: 14px;
     line-height: 16px;
+    text-align: left;
   }
   .section.banner-container #pricesBox .buy_box {
     margin: 20px 0;
@@ -1895,8 +1966,9 @@
   }
   .section.banner-container.new-2024.v2 #pricesBox .buy_box a {
     display: inline-block;
-    width: 90%;
-    text-align: center;
+    width: 100%;
+    text-align: center !important;
+    border-radius: 8px !important;
     margin: 0 auto 10px;
     font-size: 16px;
   }
@@ -1933,6 +2005,12 @@
     font-size: 28px !important;
     line-height: 30px !important;
     margin: 0;
+  }
+  .section.banner-container:is(.bckimg-small, .bckimg-small-right)[data-title-color-mobile=bblue] .block .content-column::before {
+    color: #006EFF !important;
+  }
+  .section.banner-container:is(.bckimg-small, .bckimg-small-right)[data-title-color-mobile=black] .block .content-column::before {
+    color: #000 !important;
   }
   .section.banner-container[data-text-color-mobile=black] .block .container-fluid > .row > div:first-of-type > div > * {
     color: #000 !important;
@@ -1983,8 +2061,6 @@
   .section.banner-container.red-pill #greenPillBox {
     width: 80px;
     height: 80px;
-    right: 2em;
-    top: -1em;
   }
   .section.banner-container.red-pill #greenPillBox > span {
     font-size: 21px;

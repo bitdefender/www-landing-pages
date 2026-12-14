@@ -195,6 +195,7 @@ const LOCALISATIONS = {
   es: 'es-es',
   fr: 'fr-fr',
   it: 'it-it',
+  jp: 'ja-jp',
   nl: 'nl-nl',
   pt: 'pt-pt',
   ro: 'ro-ro',
@@ -415,10 +416,14 @@ export function maxDiscount() {
     }
   });
 
-  const maxDiscountValue = Math.max(...discountAmounts);
+  const maxDiscountValue = discountAmounts.length
+    ? Math.max(...discountAmounts)
+    : 0;
+
   if (!maxDiscountValue) {
-    document.querySelectorAll('.max-discount')?.forEach((el) => {
-      el.closest('table').style.display = 'none';
+    document.querySelectorAll('.max-discount').forEach((el) => {
+      const table = el.closest('table');
+      if (table) table.style.display = 'none';
     });
   } else {
     const discountText = `${maxDiscountValue}%`;
@@ -1083,6 +1088,19 @@ export function getLocalizedResourceUrl(resourceName) {
   return `${pathnameAsArray.join('/')}/${resourceName}`;
 }
 
+/**
+ * Image URL for a CSS background. EDS media_ images keep the resize/WebP params;
+ * without them the CDN serves the original upload. Other URLs (SVG, external) are returned
+ * without their query string, as before.
+ * @param {String} src - img src or image URL from metadata
+ */
+export function getBackgroundImageUrl(src) {
+  if (!src) return src;
+  const [path] = src.split('?');
+  if (!/\/media_[^/]+\.(jpe?g|png)$/i.test(path)) return path;
+  return `${path}?width=2000&format=webply&optimize=medium`;
+}
+
 export function generateUuidv4() {
   // eslint-disable-next-line no-bitwise,no-mixed-operators
   return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
@@ -1240,13 +1258,18 @@ function matchDimension(targetNode, selector, { property, measure, isEnabled }) 
     });
   };
 
-  const resizeObserver = new ResizeObserver(() => matcher.schedule());
+  // next frame, to avoid the "ResizeObserver loop" error
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => requestAnimationFrame(matcher.schedule))
+    : null;
 
   const observeElements = () => {
     targetNode.querySelectorAll(selector).forEach((element) => {
       if (observedElements.has(element)) return;
       observedElements.add(element);
-      resizeObserver.observe(element);
+      if (resizeObserver) {
+        resizeObserver.observe(element);
+      }
     });
   };
 

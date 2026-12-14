@@ -65,15 +65,15 @@
 }
 
 .c-icon-box-grid-container.blue-style .quotebox .icon-box {
-  margin: 0 auto 4em;
+  margin: 0 auto 1em;
 }
 
 .c-icon-box-grid-container.blue-style .quotebox .icon-box .icon, .c-icon-box-grid-container.blue-style .quotebox .icon-box svg, .c-icon-box-grid-container.blue-style .quotebox .icon-box img {
+  width: auto;
   height: 72px;
 }
 
 .c-icon-box-grid-container.blue-style .quotebox .title {
-  min-height: auto!important;;
   font-size: var(--body-font-size-m2);
   line-height: var(--body-line-height-m2);
 }
@@ -421,7 +421,7 @@
   align-items: flex-start;
 }
 
-.c-icon-box-grid-container.bigger-icons .col-lg .icon-box-grid-column .icon {
+.c-icon-box-grid-container.bigger-icons .col-lg .icon-box-grid-column .icon-box.c-icon-box-grid-container.bigger-icons .col-lg .icon-box-grid-column .icon {
   width: max-content;
   height: 50px;
 }
@@ -791,7 +791,6 @@
 .c-icon-box-grid-container .container > div:last-of-type {
   font-size: 12px;
   line-height: 20px;
-  color: #7E7E7E;
 }
 
 .c-icon-box-grid-container .new-blue > div:last-of-type {
@@ -816,12 +815,12 @@
 
   .c-icon-box-grid-container.smaller-title .title, .c-icon-box-grid-container.smaller-title .subtitle {
     font-size: var(--body-font-size-xs);
-    line-height: var(--body-font-size-m);
+    line-height: var(--body-line-height-xs);
   }
 
   .c-icon-box-grid-container.bigger-title .title {
     font-size: var(--body-font-size-s);
-    line-height: var(--body-font-size-m);
+    line-height: var(--body-line-height-s);
   }
 
   .c-icon-box-grid-container.bigger-title2 .title {
@@ -830,13 +829,13 @@
   }
 
   .c-icon-box-grid-container.smaller-text .subtitle {
-    font-size: 14px;
-    line-height: var(--body-font-size-m);
+    font-size: var(--body-font-size-xs2);
+    line-height: var(--body-line-height-xs2);
   }
 
   .c-icon-box-grid-container.bigger-text .subtitle {
     font-size: var(--body-font-size-s);
-    line-height: var(--body-font-size-m);
+    line-height: var(--body-line-height-s);
   }
   
   .c-icon-box-grid-container.items-smaller .row {
@@ -907,7 +906,7 @@
   }
 
   .c-icon-box-grid-container.affiliate .quotebox .subtitle {
-    max-width: 250px;
+    max-width: 315px;
   }
 
   .c-icon-box-grid-container.smaller-text-width .quotebox .subtitle {
@@ -1124,6 +1123,10 @@
 
   .c-icon-box-grid-container .block > div > .row {
     gap: 15px;
+  }
+
+  .c-icon-box-grid-container .block > div > .row:not(.slides-wrapper) * {
+    flex-shrink: unset;
   }
 
   .c-icon-box-grid-container.bordered .block > div > .row {

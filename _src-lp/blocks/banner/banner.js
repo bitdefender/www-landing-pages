@@ -2,21 +2,21 @@ import { decorateButtons, decorateIcons } from '../../scripts/lib-franklin.js';
 import {
   detectModalButtons, productAliases, isView, getParam,
 } from '../../scripts/scripts.js';
-import { updateProductsList } from '../../scripts/utils.js';
+import { updateProductsList, getBackgroundImageUrl } from '../../scripts/utils.js';
 
 // Helper function to get image source safely
-const getImageSrc = (pictureEl) => pictureEl?.querySelector('img')?.getAttribute('src')?.split('?')[0];
+const getImageSrc = (pictureEl) => getBackgroundImageUrl(pictureEl?.querySelector('img')?.getAttribute('src'));
 
 // Helper function to get content size CSS classes
 const getContentSizeClasses = (size) => {
   const sizeMap = {
     full: 'col-sm-12 col-md-12 col-lg-12',
-    larger: 'col-sm-12 col-md-7 col-lg-7',
-    half: 'col-sm-13 col-md-6 col-lg-6',
+    larger: 'col-sm-12 col-md-7 col-lg-7 content-column',
+    half: 'col-sm-12 col-md-6 col-lg-6 content-column',
     fourth: '', // Special case handled separately
     'they-wear-our-faces': 'col-sm-12 col-md-6 col-lg-6 col-xl-7',
   };
-  return sizeMap[size] || 'col-sm-12 col-md-6 col-lg-6';
+  return sizeMap[size] || 'col-sm-12 col-md-6 col-lg-6 content-column';
 };
 
 // Helper function to apply background styles
@@ -31,7 +31,7 @@ const applyBackgroundStyles = (target, imageSrc, position = 'top center', size =
 
   if (backgroundColorGradient) {
     if (isDesktop) {
-      target.background = `url(${imageSrc}), linear-gradient(to bottom, ${backgroundColorGradient.replace(' ', ',')})`;
+      if (imageSrc) target.background = `url(${imageSrc}), linear-gradient(to bottom, ${backgroundColorGradient.replace(' ', ',')})`;
       target.backgroundSize = size;
       target.backgroundPosition = position;
       target.backgroundRepeat = 'no-repeat';
@@ -41,7 +41,7 @@ const applyBackgroundStyles = (target, imageSrc, position = 'top center', size =
     }
   } else {
     const bgColor = target === blockStyle ? (innerBackgroundColor || '#000') : (backgroundColor || '#000');
-    target.background = `url(${imageSrc}) no-repeat ${position} / ${size} ${bgColor}`;
+    if (imageSrc) target.background = `url(${imageSrc}) no-repeat ${position} / ${size} ${bgColor}`;
   }
 };
 
@@ -124,7 +124,7 @@ export default function decorate(block) {
       table.appendChild(titleBox);
     }
 
-    // alias BUTTONS_BOX
+    // BUTTONS_BOX
     if (aliasTr && (aliasTr.textContent.trim() === 'buttons_box' || aliasTr.textContent.trim() === 'Buttons_table')) {
       const [, buttonsRow] = [...table.querySelectorAll('tr')];
       const buttonsCells = buttonsRow.querySelectorAll('td');
@@ -184,7 +184,8 @@ export default function decorate(block) {
       }
     }
 
-    if (aliasTr && aliasTr.textContent.trim() === 'price_box') {
+    if (aliasTr && (aliasTr.textContent.trim() === 'price_box' || aliasTr.textContent.trim() === 'price_box_monthly')) {
+      const isMonthlyPriceBox = aliasTr.textContent.trim() === 'price_box_monthly';
       // eslint-disable-next-line no-unused-vars
       const [alias, save, prices, terms, buybtn] = [...table.querySelectorAll('tr')];
       const pricesBox = document.createElement('div');
@@ -215,7 +216,28 @@ export default function decorate(block) {
         }
 
         pricesBox.id = 'pricesBox';
-        pricesBox.className = `prices_box await-loader prodload prodload-${onSelectorClass}`;
+        pricesBox.className = `prices_box${isMonthlyPriceBox ? ' monthly' : ''} await-loader prodload prodload-${onSelectorClass}`;
+
+        // [discounted_price] (and, in the monthly box, a standalone 0) is replaced with the discounted full price
+        const injectFullPrice = (html) => {
+          if (!onSelectorClass) return html;
+          let out = html.replace('[discounted_price]', `<span class="newprice-${onSelectorClass}"></span>`);
+          if (isMonthlyPriceBox) {
+            out = out.replace(/(^|[\s>])0(?=[\s<,;!?]|\.(?!\d))/, `$1<span class="newprice-${onSelectorClass}"></span>`);
+          }
+          return out;
+        };
+
+        // in the monthly box only the first paragraph of the prices cell stays next to the price;
+        // extra paragraphs render on their own line below, so they don't alter the existing layout
+        let variationHtml = prices.innerHTML;
+        let belowPriceHtml = '';
+        const pricesParagraphs = [...prices.querySelectorAll('p')];
+        if (isMonthlyPriceBox && pricesParagraphs.length > 1) {
+          variationHtml = pricesParagraphs[0].innerHTML;
+          belowPriceHtml = injectFullPrice(pricesParagraphs.slice(1).map((p) => p.outerHTML).join(''));
+        }
+
         pricesBox.innerHTML += `<div class="d-flex">
           <p>
           <div>
@@ -225,12 +247,12 @@ export default function decorate(block) {
             </div>
             </p>
             <div class="d-flex">
-              <span class="prod-newprice newprice-${onSelectorClass}"></span>
-              <p class="variation">${prices.innerHTML}</p>
+              <span class="prod-newprice newprice-${onSelectorClass}${isMonthlyPriceBox ? '-monthly' : ''}"></span>
+              <p class="variation">${variationHtml}</p>
             </div>
         </div>`;
 
-        pricesBox.innerHTML += `<div class="terms">${terms.querySelector('td').innerHTML}</div>`;
+        pricesBox.innerHTML += `<div class="terms">${belowPriceHtml}${injectFullPrice(terms.querySelector('td').innerHTML)}</div>`;
         pricesBox.innerHTML += `<div class="buy_box">
           <a class="red-buy-button ${hardcodedLinks ? '' : `await-loader prodload prodload-${onSelectorClass} buylink-${onSelectorClass}`}" 
             href="${hardcodedLinks ? buybtn.querySelector('a')?.href : '#'}" referrerpolicy="no-referrer-when-downgrade">${(hardcodedLinks ? buybtn.innerText : buybtn.innerHTML) ?? 'Get it now'}
@@ -459,12 +481,12 @@ export default function decorate(block) {
     block.innerHTML = `
     <div class="container-fluid">
         <div class="row d-none d-md-flex d-lg-flex position-relative">
-          ${hasContentEl ? `<div class="col-12 ${defaultSize}">${contentEl.innerHTML}</div>` : ''}
-          ${contentRightEl && contentRightEl.innerText.trim() ? `<div class="col-12 ${hasContentEl && defaultSize}">${contentRightEl.innerHTML}</div>` : ''}
+          ${hasContentEl ? `<div class="col-12 ${defaultSize} ps-4">${contentEl.innerHTML}</div>` : ''}
+          ${contentRightEl && contentRightEl.innerText.trim() ? `<div class="col-12 ${hasContentEl && defaultSize} ps-4">${contentRightEl.innerHTML}</div>` : ''}
         </div>
         <div class="row d-md-none d-lg-none justify-content-center">
            ${hasContentEl ? `<div class="col-12 ${defaultSize} text-center">${contentEl.innerHTML}</div>` : ''}
-          ${contentRightEl && contentRightEl.innerText.trim() ? `<div class="col-12 ${hasContentEl && defaultSize}">${contentRightEl.innerHTML}</div>` : `<div class="col-12 p-0 text-center bck-img">${pictureEl.innerHTML}</div>`}
+          ${contentRightEl && contentRightEl.innerText.trim() ? `<div class="col-12 ${hasContentEl && defaultSize} ps-4">${contentRightEl.innerHTML}</div>` : `<div class="col-12 p-0 text-center bck-img">${pictureEl.innerHTML}</div>`}
         </div>
       </div>
     `;

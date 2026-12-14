@@ -170,6 +170,18 @@ function eventListener(ul) {
   };
 }
 
+function mergeFeatureLists(col) {
+  const lists = [...col.querySelectorAll(':scope > ul')];
+  if (lists.length < 2) return;
+
+  const firstList = lists[0];
+
+  lists.slice(1).forEach((list) => {
+    firstList.append(...list.querySelectorAll(':scope > li'));
+    list.remove();
+  });
+}
+
 function extractFeatures(col) {
   const ul = document.createElement('ul');
   ul.classList.add('features-tabs');
@@ -319,6 +331,8 @@ function getBlueTagsAndListItems(block) {
 
 function updateBenefits(block, selectEl, metadata) {
   if (!metadata) return;
+  const { firstBenefitLabel, secondBenefitLabel, thirdBenefitLabel } = block.closest('.section').dataset;
+  const benefitLabels = [firstBenefitLabel, secondBenefitLabel, thirdBenefitLabel];
 
   // eslint-disable-next-line no-unused-vars
   const { blueTags, listItems } = getBlueTagsAndListItems(block);
@@ -353,6 +367,13 @@ function updateBenefits(block, selectEl, metadata) {
 
       // Update the benefits-placeholder span
       const placeholder = li.querySelector('.benefits-placeholder');
+      // Pick singular/plural label from section metadata, e.g. "server, servers"
+      const benefits = benefitLabels[i];
+      const [benefitsSingular, benefitsPlural] = benefits?.split(',').map((label) => label.trim()) ?? [];
+      const textNode = [...li.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+      if (textNode && benefits) {
+        textNode.textContent = Number(displayValue) === 1 ? ` ${benefitsSingular}` : ` ${benefitsPlural}`;
+      }
       if (placeholder) {
         placeholder.textContent = `${displayValue}`;
       }
@@ -490,6 +511,8 @@ export default async function decorate(block) {
   const cols = [...block.firstElementChild.children];
   block.classList.add(`features-${cols.length}-cols`);
   const col = block.children[0].children[1];
+
+  mergeFeatureLists(col);
   col.appendChild(extractFeatures(col));
 
   if (block.classList.contains('trial') && pricingWrapper) {

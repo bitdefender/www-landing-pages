@@ -26,6 +26,7 @@ export default class Constants {
     es: 'es-es',
     fr: 'fr-fr',
     it: 'it-it',
+    jp: 'ja-jp',
     nl: 'nl-nl',
     pt: 'pt-pt',
     ro: 'ro-ro',
