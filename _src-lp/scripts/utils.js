@@ -125,6 +125,7 @@ const VALICU_PRODS = {
   scm: 'com.bitdefender.ccp',
   idtheftp: 'com.bitdefender.idtheftpremium',
   idthefts: 'com.bitdefender.idtheftstandard',
+  bd_sage: 'com.bitdefender.sage',
 };
 
 /**
