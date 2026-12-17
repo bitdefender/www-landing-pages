@@ -49,6 +49,24 @@
   padding: 0 15px;
 }
 
+.new-prod-boxes-container.add-trusted .titleBox {
+  padding-top: 18px;
+}
+
+.new-prod-boxes-container.add-trusted .titleBox::before {
+  content: "Trusted. Always.";
+  font-size: 23px;
+  line-height: 29px;
+  font-weight: bold;
+  letter-spacing: 0;
+  color: #006EFF;
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  text-align: left;
+  margin: 0 0 calc(1em + 15px);
+}
+
 .new-prod-boxes-container .titleBox h2 {
   color: #006dff;
   margin: 0 0 15px;
