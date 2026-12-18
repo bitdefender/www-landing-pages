@@ -1,6 +1,35 @@
 .custom-columns-container {
+    &[data-backgroundcolor] .custom-columns > div {
+        background-color: transparent;
+        padding: 30px;
+    }
+
     &.blue-gradient-gasa picture img {
         border-radius: 0;
+    }
+
+    &.left-content-smaller .custom-columns > div {
+        gap: 2em;
+
+        > div:first-child {
+            flex: 0 0 300px;
+
+            picture img {
+                width: 100%;
+            }
+        }
+
+        > div:not(:first-child) {
+            flex: 1;
+        }
+
+        @media (width <= 768px) {
+            display: block;
+
+            > div:first-child {
+                margin-bottom: 15px;
+            }
+        }
     }
 
     .custom-columns {
@@ -9,6 +38,16 @@
         gap: 24px;
         width: 100%;
         align-items: start;
+
+        &.size-24-normal * {
+            font-size: 24px;
+            line-height: 30px;
+
+            @media (width <= 768px) {
+                font-size: 18px;
+                line-height: 25px;
+            }
+        }
 
         &.gradient-dark-blue-bck {
             padding: 0 3em;

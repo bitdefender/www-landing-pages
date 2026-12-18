@@ -801,10 +801,14 @@ main .section.size-18-normal .default-content-wrapper p {
   font-weight: normal;
 }
 
-
 main .section.size-22-normal p {
   font-size: 22px;
   line-height: 26px;
+}
+
+main .section.size-24-normal * , main .section.size-24-normal p {
+  font-size: 24px;
+  line-height: 30px;
 }
 
 main .section.text-navy-color-2 p {
