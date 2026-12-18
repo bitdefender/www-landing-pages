@@ -1,5 +1,29 @@
+.custom-columns-container[data-backgroundcolor] .custom-columns > div {
+  background-color: transparent;
+  padding: 30px;
+}
 .custom-columns-container.blue-gradient-gasa picture img {
   border-radius: 0;
+}
+.custom-columns-container.left-content-smaller .custom-columns > div {
+  gap: 2em;
+}
+.custom-columns-container.left-content-smaller .custom-columns > div > div:first-child {
+  flex: 0 0 300px;
+}
+.custom-columns-container.left-content-smaller .custom-columns > div > div:first-child picture img {
+  width: 100%;
+}
+.custom-columns-container.left-content-smaller .custom-columns > div > div:not(:first-child) {
+  flex: 1;
+}
+@media (width <= 768px) {
+  .custom-columns-container.left-content-smaller .custom-columns > div {
+    display: block;
+  }
+  .custom-columns-container.left-content-smaller .custom-columns > div > div:first-child {
+    margin-bottom: 15px;
+  }
 }
 .custom-columns-container .custom-columns {
   display: grid;
@@ -7,6 +31,16 @@
   gap: 24px;
   width: 100%;
   align-items: start;
+}
+.custom-columns-container .custom-columns.size-24-normal * {
+  font-size: 24px;
+  line-height: 30px;
+}
+@media (width <= 768px) {
+  .custom-columns-container .custom-columns.size-24-normal * {
+    font-size: 18px;
+    line-height: 25px;
+  }
 }
 .custom-columns-container .custom-columns.gradient-dark-blue-bck {
   padding: 0 3em;
