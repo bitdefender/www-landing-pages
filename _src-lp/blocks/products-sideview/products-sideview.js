@@ -401,6 +401,7 @@ function renderSelector(block, ...options) {
       </select>
     `;
   const selectEl = el.querySelector('select');
+  const benefits = metadata.benefits?.split(/,\s*,|,\s*(?=\[)/);
   selectEl.value = defaultSelection;
   selectEl.querySelectorAll('option')?.forEach((option, idx) => {
     option.setAttribute('data-selector-u', `u_${options[idx]}`);
@@ -409,9 +410,9 @@ function renderSelector(block, ...options) {
   selectEl.addEventListener('change', (e) => {
     [...selectEl.options].forEach((option) => option.removeAttribute('selected'));
     [...selectEl.options].find((option) => option.value === e.target.value)?.setAttribute('selected', '');
-    updateBenefits(block, selectEl, metadata.benefits?.split(',,'));
+    updateBenefits(block, selectEl, benefits);
   });
-  updateBenefits(block, selectEl, metadata.benefits?.split(',,'));
+  updateBenefits(block, selectEl, benefits);
   return el;
 }
 

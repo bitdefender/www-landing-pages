@@ -45,6 +45,13 @@ const getPageBlockNames = (pageClassesArray) => pageClassesArray
   .filter(Boolean);
 
 /**
+ * A query index list: a JSON string in a SharePoint site's index, an array in a DA site's
+ * @param {string|string[]|string[][]} value
+ * @returns {string[]|string[][]}
+ */
+const parseList = (value) => (typeof value === 'string' ? JSON.parse(value) : value);
+
+/**
  * Function to fetch the data array from the JSON URL
  * @returns {Promise<QueryIndexItem[]>}
  */
@@ -109,8 +116,8 @@ const processPaths = async (components) => {
 
   dataArray.forEach(item => {
     try {
-      item.blocks = JSON.parse(item.blocks);
-      item.fragments = JSON.parse(item.fragments);
+      item.blocks = parseList(item.blocks);
+      item.fragments = parseList(item.fragments);
       item.lastModifiedTimestamp = Number(item.lastModifiedTimestamp);
 
       if (item.path.includes('fragment-collection')) {
