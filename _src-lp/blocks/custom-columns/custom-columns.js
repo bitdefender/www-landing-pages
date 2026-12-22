@@ -1,4 +1,11 @@
+import { getDatasetFromSection } from '../../scripts/utils.js';
+
 export default function decorate(block) {
+  const metaData = getDatasetFromSection(block);
+
+  const { backgroundcolor } = metaData;
+  if (backgroundcolor) block.style.backgroundColor = backgroundcolor;
+
   block.querySelectorAll('table').forEach((table) => {
     const firstRow = table.querySelector('tr');
 

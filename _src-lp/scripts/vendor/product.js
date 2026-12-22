@@ -54,7 +54,8 @@ export default class ProductPrice {
     scm: "com.bitdefender.ccp",
     idtheftp: 'com.bitdefender.idtheftpremium',
     idthefts: 'com.bitdefender.idtheftstandard',
-    smallbs: 'com.enterprise.core_online_product'
+    smallbs: 'com.enterprise.core_online_product',
+    bd_sage: 'com.bitdefender.sage'
   }
 
   #locale;
