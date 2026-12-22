@@ -158,6 +158,97 @@ describe('header block', () => {
   });
 });
 
+const v1Nav = (content, rows) => `
+  <div>
+    ${content}
+    <div class="section-metadata">
+      ${rows.map(([key, value]) => `<div><div>${key}</div><div>${value}</div></div>`).join('')}
+    </div>
+  </div>`;
+
+const v2Nav = (content, attributes) => `<div ${attributes}>${content}</div>`;
+
+const LOGOS = '<p><picture><img src="./media_logo.png" alt=""></picture></p><p><picture><img src="./media_partner.png" alt=""></picture></p>';
+const LOGO_AND_LINK = `<p><picture><img src="./media_logo.png" alt=""></picture></p><p><a href="${CENTRAL_LOGIN_URL}">Login</a></p>`;
+const ICON = '<p><span class="icon icon-logo-white"></span></p>';
+
+describe('header from a rendering version 1 and version 2 nav', () => {
+  const render = async (nav) => {
+    document.body.innerHTML = '<header><div class="header block"></div></header>';
+    const block = document.querySelector('.header.block');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => new Response(String(url).endsWith('.svg') ? '<svg></svg>' : nav));
+    await decorate(block);
+    const header = block.closest('header');
+    return {
+      id: header.id,
+      classes: [...header.classList],
+      block: block.className,
+      html: block.innerHTML.replace(/>\s+</g, '><').trim(),
+    };
+  };
+
+  beforeEach(() => {
+    window.hlx = { ...window.hlx, codeBasePath: '' };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it.each([
+    ['blue logo, affiliate, partner link', { id: 'headerBlue', classes: ['affiliate'] },
+      v1Nav(LOGOS, [['Robots', 'noindex, nofollow'], ['style', 'blue-logo, affiliate'], ['Partner', '<a href="https://partner.example/offer?a=1">https://partner.example/offer?a=1</a>']]),
+      v2Nav(LOGOS, 'class="blue-logo affiliate" data-robots="noindex,nofollow" data-partner="https://partner.example/offer?a=1"')],
+    ['blue logo, bigger logo, no link, employee benefits', { id: 'headerBlue', classes: ['biggerLogo', 'employee-benefits', 'no-link'] },
+      v1Nav(LOGOS, [['style', 'blue-logo, bigger-logo, no-link, employee-benefits']]),
+      v2Nav(LOGOS, 'class="blue-logo bigger-logo no-link employee-benefits"')],
+    ['custom nav', { id: '', classes: ['customNav', 'dark'] },
+      v1Nav(LOGO_AND_LINK, [['Robots', 'noindex, nofollow'], ['style', 'custom_nav']]),
+      v2Nav(LOGO_AND_LINK, 'class="custom-nav" data-robots="noindex,nofollow"')],
+    ['white custom nav', { id: '', classes: ['customNav', 'dark', 'white'] },
+      v1Nav(LOGO_AND_LINK, [['style', 'custom_nav_white']]),
+      v2Nav(LOGO_AND_LINK, 'class="custom-nav-white"')],
+    ['blue custom nav', { id: '', classes: ['customNav', 'dark', 'blue'] },
+      v1Nav(LOGO_AND_LINK, [['style', 'custom_nav_blue']]),
+      v2Nav(LOGO_AND_LINK, 'class="custom-nav-blue"')],
+    ['they wear our faces', { id: '', classes: ['customNav', 'dark', 'they-wear-our-faces'] },
+      v1Nav(LOGO_AND_LINK, [['style', 'custom_nav, they-wear-our-faces']]),
+      v2Nav(LOGO_AND_LINK, 'class="custom-nav they-wear-our-faces"')],
+    ['no style', { id: '', classes: ['dark'] },
+      v1Nav(ICON, [['Robots', 'noindex, nofollow']]),
+      v2Nav(ICON, 'data-robots="noindex,nofollow"')],
+  ])('%s', async (_, expected, v1, v2) => {
+    const fromV1 = await render(v1);
+    const fromV2 = await render(v2);
+
+    expect(fromV2).toEqual(fromV1);
+    expect(fromV1.id).toBe(expected.id);
+    expect(fromV1.classes.sort()).toEqual(expected.classes.sort());
+    expect(fromV2.html).not.toContain('section-metadata');
+    expect(fromV2.html).not.toMatch(/<div (class|data-)/);
+  });
+
+  it('links the partner logo on both', async () => {
+    const partnerLink = (html) => new DOMParser().parseFromString(html, 'text/html').querySelector('.partner-logo a')?.getAttribute('href');
+    const v1 = v1Nav(LOGOS, [['style', 'blue-logo'], ['Partner', '<a href="https://partner.example/">https://partner.example/</a>']]);
+    const v2 = v2Nav(LOGOS, 'class="blue-logo" data-partner="https://partner.example/"');
+
+    expect(partnerLink((await render(v1)).html)).toBe('https://partner.example/');
+    expect(partnerLink((await render(v2)).html)).toBe('https://partner.example/');
+  });
+
+  it('decorates the Ferrari nav, which has no section metadata', async () => {
+    window.history.replaceState({}, '', '/consumer/en/new/scuderiaferrari/');
+    const nav = `<div><ul><li><a href="https://www.bitdefender.com/">${ICON}</a></li></ul></div>`;
+
+    const header = await render(nav);
+
+    expect(header.id).toBe('headerFerrari');
+    expect(header.classes).toEqual(expect.arrayContaining(['headerSpurs', 'dark']));
+  });
+});
+
 describe('account menu texts', () => {
   it('follows the page language, in English when there is no translation', () => {
     expect(getAccountMenuTexts('ro')).toEqual({

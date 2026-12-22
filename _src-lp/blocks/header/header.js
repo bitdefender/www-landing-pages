@@ -1,4 +1,6 @@
-import { getMetadata, decorateIcons2, decorateButtons } from '../../scripts/lib-franklin.js';
+import {
+  getMetadata, decorateIcons2, decorateButtons, normalizeSectionMetadata, toClassName,
+} from '../../scripts/lib-franklin.js';
 import {
   adobeMcAppendVisitorId, getLocalizedResourceUrl, getDefaultBaseUrl, getDefaultSection, getLocale,
 } from '../../scripts/utils.js';
@@ -109,6 +111,27 @@ function checkForRevolut(spanSvgs, block) {
   }
 }
 
+/**
+ * the nav as rendering version 1 delivers it: version 2 puts the Style metadata of the nav's
+ * sections in their class and the other rows in data-* attributes, which are taken off here
+ * @param {string} html The nav html
+ * @returns {{html: string, classes: string[], metadata: string}} the nav html, the classes of
+ * its sections and the text of their other metadata
+ */
+function readNav(html) {
+  const nav = new DOMParser().parseFromString(html, 'text/html').body;
+  const sections = [...nav.querySelectorAll(':scope > div')].filter((section) => section.attributes.length);
+  if (!sections.length) return { html, classes: [], metadata: '' };
+
+  const classes = sections.flatMap((section) => [...section.classList]);
+  const metadata = sections.map((section) => {
+    normalizeSectionMetadata(section);
+    return Object.values(section.dataset).join(' ');
+  }).join(' ');
+  sections.forEach((section) => [...section.attributes].forEach(({ name }) => section.removeAttribute(name)));
+  return { html: nav.innerHTML, classes, metadata };
+}
+
 function createButton(element) {
   const elementCopy = element.cloneNode(true);
   const p = document.createElement('p');
@@ -133,7 +156,10 @@ export default async function decorate(block) {
   const resp = await fetch(`${navPath}.plain.html`);
 
   if (resp.ok) {
-    const html = await resp.text();
+    const nav = readNav(await resp.text());
+    const { html } = nav;
+    const hasNavStyle = (style) => html.includes(style)
+      || nav.classes.some((navClass) => navClass.includes(toClassName(style)));
     const spanSvg = [...await extractSpanSvgs(html)];
     // DEX-20933 - if section is business should redirect to the bd business
     let homeUrl = getDefaultBaseUrl();
@@ -148,7 +174,7 @@ export default async function decorate(block) {
     checkForRevolut(spanSvg, block);
 
     block.classList.add('lp-header', 'py-3');
-    if (html.indexOf('bigger-logo') !== -1) {
+    if (hasNavStyle('bigger-logo')) {
       headerWrapper.classList.add('biggerLogo');
     }
 
@@ -162,19 +188,20 @@ export default async function decorate(block) {
         lpHeader.classList.toggle('active', !lpHeader.classList.contains('active'));
       });
 
-      block.querySelector('.section-metadata').remove();
-    } else if (html.indexOf('blue-logo') !== -1) {
+      block.querySelector('.section-metadata')?.remove();
+    } else if (hasNavStyle('blue-logo')) {
       headerWrapper.id = 'headerBlue';
-      if (html.indexOf('affiliate') !== -1) {
+      if (hasNavStyle('affiliate')) {
         headerWrapper.classList.add('affiliate');
       }
 
-      if (html.indexOf('employee-benefits') !== -1) {
+      if (hasNavStyle('employee-benefits')) {
         headerWrapper.classList.add('employee-benefits');
       }
 
       block.innerHTML = html;
-      const partnerLink = block.querySelector('.section-metadata')?.textContent?.match(/https?:\/\/\S+/)?.[0];
+      const partnerLink = (block.querySelector('.section-metadata')?.textContent ?? nav.metadata)
+        .match(/https?:\/\/\S+/)?.[0];
 
       const logoEl = block.querySelector('p');
       logoEl.classList.add('main-logo');
@@ -189,7 +216,7 @@ export default async function decorate(block) {
         }
       }
 
-      if (html.indexOf('no-link') !== -1) {
+      if (hasNavStyle('no-link')) {
         headerWrapper.classList.add('no-link');
         anchorEl = imgEl[0].cloneNode(true).outerHTML;
       }
@@ -199,13 +226,13 @@ export default async function decorate(block) {
       // add the new content logo with anchor
       logoEl.innerHTML = anchorEl;
 
-      block.querySelector('.section-metadata').remove();
-    } else if (html.indexOf('custom_nav') !== -1 || html.indexOf('custom_nav_white') !== -1) {
+      block.querySelector('.section-metadata')?.remove();
+    } else if (hasNavStyle('custom_nav') || hasNavStyle('custom_nav_white')) {
       headerWrapper.classList.add('customNav');
-      if (html.indexOf('custom_nav') !== -1) headerWrapper.classList.add('dark');
-      if (html.indexOf('custom_nav_white') !== -1) headerWrapper.classList.add('white');
-      if (html.indexOf('custom_nav_blue') !== -1) headerWrapper.classList.add('blue');
-      if (html.indexOf('they-wear-our-faces') !== -1) {
+      if (hasNavStyle('custom_nav')) headerWrapper.classList.add('dark');
+      if (hasNavStyle('custom_nav_white')) headerWrapper.classList.add('white');
+      if (hasNavStyle('custom_nav_blue')) headerWrapper.classList.add('blue');
+      if (hasNavStyle('they-wear-our-faces')) {
         headerWrapper.classList.add('they-wear-our-faces');
         block.innerHTML = html;
         let logo = block.querySelector('img').getAttribute('src');
@@ -220,7 +247,7 @@ export default async function decorate(block) {
         link.outerHTML = createButton(link).outerHTML;
         decorateButtons(block);
         logo = anchorEl;
-        block.querySelector('.section-metadata').remove();
+        block.querySelector('.section-metadata')?.remove();
         return;
       }
       block.innerHTML = html;
@@ -233,7 +260,7 @@ export default async function decorate(block) {
       anchorEl.innerHTML = `<img src="${logo}" alt="Bitdefender">`;
       logoEl.outerHTML = anchorEl.outerHTML;
 
-      block.querySelector('.section-metadata').remove();
+      block.querySelector('.section-metadata')?.remove();
     } else {
       headerWrapper.classList.add('dark');
       block.innerHTML = `

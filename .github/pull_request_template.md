@@ -9,3 +9,6 @@ Documentation
 Test URLs:
 - Before: https://main--www-landing-pages--bitdefender.aem.page/drafts/test-page/
 - After: https://<branch>--www-landing-pages--bitdefender.aem.page/drafts/test-page/
+- After (DA): https://<branch>--da-www-landing-pages--bitdefender.aem.page/drafts/test-page/
+
+Branch names: at most 28 characters and no slashes, or the DA test URL doesn't resolve.
