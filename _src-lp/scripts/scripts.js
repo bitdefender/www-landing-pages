@@ -1,5 +1,5 @@
 import Launch from '@repobit/dex-launch';
-import { AdobeDataLayerService, PageLoadedEvent, ProductLoadedEvent } from '@repobit/dex-data-layer';
+import { AdobeDataLayerService, PageLoadedEvent } from '@repobit/dex-data-layer';
 import {
   registerActionNodes,
   registerContextNodes,
@@ -8,6 +8,7 @@ import {
 import { targetPromise, getDefaultLanguage, getPageExperimentKey } from './target.js';
 // import { VisitorIdEvent, AdobeDataLayerService } from '@repobit/dex-data-layer';
 import pagePromise from './page.js';
+import { CampaignProductEvent } from './campaign.js';
 import {
   sampleRUM,
   loadHeader,
@@ -1400,7 +1401,7 @@ async function loadPage() {
    */
   const storeRoot = document.createElement('bd-context');
   storeRoot.dataLayer = ({ option, event }) => {
-    AdobeDataLayerService.push(new ProductLoadedEvent(option, event, 'campaign product'));
+    AdobeDataLayerService.push(new CampaignProductEvent(option, event));
   };
   document.body.replaceChild(storeRoot, main);
   storeRoot.appendChild(main);
