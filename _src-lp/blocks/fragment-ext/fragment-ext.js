@@ -90,6 +90,7 @@ async function loadFragment(path) {
               try {
                 const mod = await import(`${codeBaseUrl}/blocks/${blockName}/${blockName}.js`);
                 if (mod.default) {
+                  window.hlx.codeBasePath = codeBaseUrl;
                   await mod.default(block);
                 }
               } catch (error) {
