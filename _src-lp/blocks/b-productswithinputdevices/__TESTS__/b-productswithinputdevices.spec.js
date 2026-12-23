@@ -1,6 +1,6 @@
 import { waitFor } from '@testing-library/dom';
 // tests/b-productswithinputdevices.test.js
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, beforeAll, vi } from 'vitest';
 // eslint-disable-next-line import/extensions
 import mockData from './mock-data.json';
 
@@ -28,19 +28,12 @@ vi.mock(
 );
 
 describe('b-productswithinputdevices block', () => {
-  beforeEach(() => {
-    // reset module registry & clear all mocks
-    vi.resetModules();
-    vi.clearAllMocks();
-  });
-
   describe('b-productswithinputdevices', () => {
     let container;
 
-    beforeEach(async () => {
+    beforeAll(async () => {
       // 1. inject your HTML fixture
-      // with Target aborted, loadPage reaches the price logic, which needs the page's <footer>
-      document.body.innerHTML = `${mockData.b_productswithinputdevices}<footer></footer>`;
+      document.body.innerHTML = mockData.b_productswithinputdevices;
       // 2. load your scripts (it will pick up the mocked lib-franklin)
       await import('../../../scripts/scripts.js');
     });

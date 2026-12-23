@@ -315,12 +315,71 @@ export function readBlockConfig(block) {
   return config;
 }
 
+const SITE_HOST = /^[a-z0-9-]+--(?:da-)?www-landing-pages--bitdefender\.aem\.(?:page|live)$/;
+
+/**
+ * Puts back the space after commas that rendering version 2 removes ("a, b" -> "a,b"),
+ * except in URLs and between digits (1,000 / 49,99).
+ * @param {string} value
+ * @returns {string}
+ */
+function restoreCommaSpaces(value) {
+  if (/^(https?:|\/)/.test(value)) return value;
+  return value.replace(/,(?=\S)/g, (comma, i, text) => (
+    /\d/.test(text[i - 1]) && /\d/.test(text[i + 1]) ? comma : ', '));
+}
+
+/**
+ * Turns the absolute URL that rendering version 2 writes for an image or a link of the page's own
+ * site into the URL the browser resolves on version 1: media next to the page, links on its origin.
+ * @param {string} token
+ * @returns {string}
+ */
+function toPageUrl(token) {
+  if (!/^https?:\/\//.test(token)) return token;
+  let url;
+  try {
+    url = new URL(token);
+  } catch (e) {
+    return token;
+  }
+  const { pathname, search, hash } = url;
+  const dir = pathname.slice(0, pathname.lastIndexOf('/') + 1);
+  const file = pathname.slice(dir.length);
+  const pageDir = window.location.pathname.slice(0, window.location.pathname.lastIndexOf('/') + 1);
+  if (/^media_[0-9a-f]+\.[a-z0-9]+$/i.test(file) && [dir, `/pages${dir}`].includes(pageDir)) {
+    return new URL(`./${file}${search}${hash}`, window.location.href).href;
+  }
+  if (SITE_HOST.test(url.hostname)) {
+    return new URL(`${pathname}${search}${hash}`, window.location.origin).href;
+  }
+  return token;
+}
+
+/**
+ * Gives a section rendered with version 2 (section metadata applied on the server as class, id and
+ * data-* attributes) the dataset that version 1 gets from its .section-metadata block.
+ * Version 1 sections carry no data-* attributes yet and are left as they are.
+ * @param {Element} section A section that has not been decorated yet
+ */
+export function normalizeSectionMetadata(section) {
+  [...section.attributes]
+    .filter(({ name }) => name.startsWith('data-'))
+    .forEach(({ name, value }) => {
+      section.removeAttribute(name);
+      const text = restoreCommaSpaces(value.split(',').map(toPageUrl).join(','));
+      section.dataset[toCamelCase(name.substring('data-'.length))] = text;
+    });
+  if (section.id && !section.dataset.id) section.dataset.id = section.id;
+}
+
 /**
  * Decorates all sections in a container element.
  * @param {Element} main The container element
  */
 export function decorateSections(main) {
   main.querySelectorAll(':scope > div').forEach((section) => {
+    normalizeSectionMetadata(section);
     const wrappers = [];
     let defaultContent = false;
     [...section.children].forEach((e) => {
