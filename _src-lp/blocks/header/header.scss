@@ -219,7 +219,8 @@ header#headerBlue {
 }
 
 // the signed-in user's initials in place of the Central link, like the www.bitdefender.com avatar;
-// it opens the account menu. #headerBlue is listed because its link color would win otherwise
+// it opens the account menu. #headerBlue is listed because its link color would win otherwise.
+// The radius is !important because styles.css gives every button border-radius: 8px !important
 header .header .user-avatar,
 header#headerBlue .user-avatar {
   display: flex;
@@ -227,7 +228,7 @@ header#headerBlue .user-avatar {
   justify-content: center;
   width: 43px;
   height: 43px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background-color: #006DFF;
   color: #fff;
   font-size: 0.875rem;
@@ -269,6 +270,7 @@ header .header .account-menu {
     list-style: none;
   }
 
+  // Log out is a button, so its radius needs !important against styles.css's button rule
   .account-menu__link {
     display: flex;
     align-items: center;
@@ -276,7 +278,7 @@ header .header .account-menu {
     width: 100%;
     padding: 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 6px !important;
     background: none;
     color: #006eff;
     font: inherit;
