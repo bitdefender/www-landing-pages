@@ -374,6 +374,22 @@ export function normalizeSectionMetadata(section) {
 }
 
 /**
+ * Moves the content of paragraphs in list items into the list items, the shape SharePoint pages
+ * have. A paragraph after text starts on a new line, one after a picture stays next to it.
+ * @param {Element} container
+ */
+export function unwrapListItemParagraphs(container) {
+  container.querySelectorAll('li > p').forEach((paragraph) => {
+    let previous = paragraph.previousSibling;
+    while (previous?.nodeType === Node.TEXT_NODE && !previous.data.trim()) previous = previous.previousSibling;
+    const isText = previous?.nodeType === Node.TEXT_NODE
+      || (previous && !previous.matches('ul, ol, br, picture') && !previous.querySelector('picture'));
+    if (isText) paragraph.before(document.createElement('br'));
+    paragraph.replaceWith(...paragraph.childNodes);
+  });
+}
+
+/**
  * Decorates all sections in a container element.
  * @param {Element} main The container element
  */
