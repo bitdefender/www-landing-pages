@@ -1,7 +1,9 @@
 import {
   addScript,
   getBackgroundImageUrl,
-  getLocalizedResourceUrl
+  getLocalizedResourceUrl,
+  getPagesPrefix,
+  setTrialLinks,
 } from "../../_src-lp/scripts/utils.js";
 
 describe('utils.js', () => {
@@ -50,6 +52,38 @@ describe('utils.js', () => {
       addScript(scriptUrl, 'notAnObject');
       scriptTag = document.querySelector(`script[src="${scriptUrl}"]`);
       expect(scriptTag.dataset.test).toBeUndefined();
+    });
+  });
+
+  describe('paths of the landing pages own site', () => {
+    const { location } = window;
+    const setLocation = (url) => Object.defineProperty(window, 'location', { value: new URL(url), configurable: true, writable: true });
+
+    afterEach(() => {
+      Object.defineProperty(window, 'location', { value: location, configurable: true, writable: true });
+      vi.restoreAllMocks();
+    });
+
+    it.each([
+      ['https://www.bitdefender.com/pages/consumer/en/new/ts5d', '/pages'],
+      ['https://stage.bitdefender.com/pages/consumer/en/new/ts5d', '/pages'],
+      ['https://main--www-landing-pages--bitdefender.aem.live/consumer/en/new/ts5d', ''],
+      ['https://stage--da-www-landing-pages--bitdefender.aem.page/consumer/en/new/ts5d', ''],
+      ['http://localhost:3000/consumer/en/new/ts5d', ''],
+    ])('on %s start with "%s"', (url, prefix) => {
+      setLocation(url);
+
+      expect(getPagesPrefix()).toBe(prefix);
+    });
+
+    it('loads the trial links from /pages on stage and leaves the page as it is when they are missing', async () => {
+      setLocation('https://stage.bitdefender.com/pages/consumer/en/new/trial/ts-trial-1m/ext/');
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 404 });
+
+      await expect(setTrialLinks(undefined, undefined, '30')).resolves.toBeUndefined();
+
+      expect(fetchMock).toHaveBeenCalledWith('/pages/triallinks.json');
     });
   });
 
