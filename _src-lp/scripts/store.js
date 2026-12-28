@@ -2,6 +2,7 @@ import { Store } from '@repobit/dex-store';
 import pagePromise from './page.js';
 import { targetPromise } from './target.js';
 import { getMetadata } from './lib-franklin.js';
+import { getReportedCampaign } from './campaign.js';
 
 const page = await pagePromise;
 const target = await targetPromise;
@@ -22,7 +23,7 @@ export default new Store({
       if (window.UC_UI) {
         buyLinkURL.searchParams.set('ucControllerId', window.UC_UI.getControllerId());
       }
-      buyLinkURL.searchParams.set('REF', `${channel}_${product.campaign}`);
+      buyLinkURL.searchParams.set('REF', `${channel}_${getReportedCampaign(product.requestedCampaign, product.campaign)}`);
       if (products) {
         const monthsToYears = option.subscription / (option.subscription === 1 ? 1 : 12);
         const extraParameters = products[product.alias]?.[`${option.devices}-${monthsToYears}`]?.extraParameters || [];
