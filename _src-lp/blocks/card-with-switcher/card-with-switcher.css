@@ -55,20 +55,9 @@
   background-position: left top 4px;
 }
 
-/* Switcher */
-.card-with-switcher > div:last-child {
-  position: relative;
-}
-
-.card-with-switcher > div:last-child table:first-child {
-  width: fit-content;
-  margin-left: auto;
-  position: absolute;
-  left: 120px;
-}
-
 .card-with-switcher > div:last-child p {
-  font-size: 11px;
+  font-size: var(--body-font-size-xs3);
+  line-height: var(--body-line-height-xs3);
   color: #6c7a8c;
   margin-top: 4px;
 }
@@ -78,22 +67,31 @@
   text-underline-offset: 2px;
 }
 
-.card-with-switcher > div:last-child table:first-child tr {
-  display: inline-flex;
+/* Switcher */
+.card-with-switcher .card-switcher-price-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.card-with-switcher .card-switcher-price-row .card-switcher {
   border: 1px solid #d2d2d2;
   border-radius: 6px;
   background: #fff;
   overflow: hidden;
+  display: flex;
+  gap: 0;
+  align-items: center;
 }
 
-.card-with-switcher > div:last-child table:first-child td {
+.card-with-switcher .card-switcher-price-row .card-switcher > div {
   padding: 5px 12px;
   font-size: 11.5px;
   cursor: pointer;
   text-align: center;
 }
 
-.card-with-switcher > div:last-child table:first-child td.active {
+.card-with-switcher .card-switcher-price-row .card-switcher > div.active {
   background: #087cff;
   color: #fff;
 }
@@ -116,6 +114,7 @@
 .card-switcher-price {
   display: flex;
   align-items: baseline;
+  flex-direction: column;
   gap: 8px;
 }
 
@@ -128,6 +127,24 @@
 
 .card-switcher-price .prod-oldprice {
   text-decoration: line-through;
+  font-size: var(--body-font-size-xs);
+  line-height: var(--body-line-height-xs);
+}
+
+.card-switcher-save {
+  margin-bottom: 5px;
+}
+
+.card-switcher-save .prod-save {
+  color: #0B6A26;
+  background-color: #D1FADC;
+  border-radius: 8px;
+  font-weight: bold;
+  padding: 2px 8px;
+  display: inline-block;
+  margin: 5px 0 0;
+  font-size: var(--body-font-size-xs2);
+  line-height: var(--body-line-height-xs2);
 }
 
 /* Buy */
@@ -147,11 +164,24 @@
   padding: 12px 26px !important;
 }
 
+@media (width <= 1150px) {
+  .card-with-switcher {
+    grid-template-columns: 25% 34% 37%;
+    gap: 15px;
+    padding: 20px;
+  }
+}
 @media (width <= 900px) {
   .card-with-switcher {
     grid-template-columns: 1fr;
   }
   .card-with-switcher > div:last-child table:first-child {
     margin-left: 0;
+  }
+}
+@media (width <= 500px) {
+  .card-with-switcher .card-switcher-price-row {
+    align-items: baseline;
+    flex-direction: column-reverse;
   }
 }

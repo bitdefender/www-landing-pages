@@ -12,6 +12,17 @@ import { GLOBAL_EVENTS, getCookie } from './utils.js';
 const page = await pagePromise;
 const target = await targetPromise;
 const userObject = await userPromise;
+
+/**
+ * no page loaded event while user.login() is redirecting to Login (see the header block),
+ * the page is tracked once the user comes back
+ */
+const pushPageLoadedEvent = () => {
+  if (!window.BD?.loginAttempted) {
+    AdobeDataLayerService.push(new PageLoadedEvent());
+  }
+};
+
 /**
  * Sends the page load started event to the Adobe Data Layer
  */
@@ -126,10 +137,12 @@ export async function sendAnalyticsUserInfo() {
   // Remove properties that are undefined
   Object.keys(user).forEach((key) => user[key] === undefined && delete user[key]);
 
-  window?.adobeDataLayer.push({
-    event: 'user detected',
-    user,
-  });
+  if (typeof window !== 'undefined' && window.adobeDataLayer) {
+    window.adobeDataLayer.push({
+      event: 'user detected',
+      user,
+    });
+  }
 }
 
 /**
@@ -149,7 +162,7 @@ export async function sendAnalyticsPageLoadedEvent() {
   if (cdpData) {
     AdobeDataLayerService.push(new CdpEvent(cdpData));
   }
-  AdobeDataLayerService.push(new PageLoadedEvent());
+  pushPageLoadedEvent();
   document.dispatchEvent(new Event(GLOBAL_EVENTS.PAGE_LOADED));
 }
 

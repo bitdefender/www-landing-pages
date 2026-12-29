@@ -11,8 +11,8 @@ export default function decorate(block) {
 
   // config new elements
   const {
-    textColor, backgroundColor, paddingTop, paddingBottom, marginTop,
-    marginBottom, counterSwitchOn, counterHeadings, counterTheme, backgroundHide, products, type,
+    textColor, backgroundColor, innerBackgroundColor, paddingTop, paddingBottom, paddingLeft, paddingRight, marginTop,
+    marginBottom, counterSwitchOn, counterHeadings, counterTheme, backgroundHide, products, type, corners,
   } = metaData;
 
   const [contentEl, pictureBF, pictureCM] = [...block.children];
@@ -21,6 +21,24 @@ export default function decorate(block) {
   if (block.querySelector('table')?.innerText.trim() === '[counter]') block.classList.add('no-extra-text');
 
   if (counterSwitchOn) {
+    contentEl.querySelectorAll('table').forEach((table) => {
+      const [alias, text] = table.querySelectorAll('tr');
+      if (alias?.textContent.trim() !== 'green_pill' || !text) return;
+
+      const greenPillBox = document.createElement('div');
+      greenPillBox.id = 'greenPillBox';
+      const pillContent = document.createElement('span');
+      if (/0\s*%/.test(text.textContent) && text.textContent.includes('-')) {
+        greenPillBox.classList.add('d-flex');
+      }
+      text.querySelectorAll('td, th').forEach((cell) => {
+        pillContent.append(...cell.childNodes);
+      });
+      pillContent.innerHTML = pillContent.innerHTML.replace(/0\s*%/g, '<span class="max-discount"></span>');
+      greenPillBox.appendChild(pillContent);
+      table.replaceWith(greenPillBox);
+    });
+
     // adding neccessary scripts: js, css
     loadCSS('https://cdn.jsdelivr.net/npm/flipdown@0.3.2/dist/flipdown.min.css');
     addScript('https://cdn.jsdelivr.net/npm/flipdown@0.3.2/src/flipdown.min.js', {}, 'defer', () => {
@@ -74,8 +92,8 @@ export default function decorate(block) {
           <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 ps-4 counter-text">${contentEl.innerHTML}</div>
 
           ${!onePicture ? `<div class="col-6 d-none d-sm-none d-md-block d-lg-block img-right bck-img">
-            ${!onePicture && pictureBF ? pictureBF.innerHTML : ''}
             ${!onePicture && pictureCM ? pictureCM.innerHTML : ''}
+            ${!onePicture && pictureBF ? pictureBF.innerHTML : ''}
           </div>` : ''}
         </div>
       </div>`;
@@ -99,7 +117,7 @@ export default function decorate(block) {
     const skip2ndCounter = flipdownTable !== null;
 
     const counterSwitchOnUpdated = new Date(counterSwitchOn).getTime() / 1000;
-    const newTime = counterSwitchOnUpdated + 62 * 60 * 60;
+    const newTime = counterSwitchOnUpdated + 72 * 60 * 60;
     const currentTime = Math.floor(Date.now() / 1000);
 
     if (skip2ndCounter && counterSwitchOnUpdated > currentTime) {
@@ -143,6 +161,8 @@ export default function decorate(block) {
       parentBlock.style.backgroundColor = backgroundColor;
     }
 
+    if (innerBackgroundColor) block.style.backgroundColor = innerBackgroundColor;
+
     if (textColor) {
       block.style.color = textColor;
       block.children[2].style.color = textColor;
@@ -150,8 +170,12 @@ export default function decorate(block) {
 
     if (paddingTop) block.style.paddingTop = `${paddingTop}rem`;
     if (paddingBottom) block.style.paddingBottom = `${paddingBottom}rem`;
+    if (paddingLeft) block.style.paddingLeft = `${paddingLeft}rem`;
+    if (paddingRight) block.style.paddingRight = `${paddingRight}rem`;
     if (marginTop) parentBlock.style.marginTop = `${marginTop}rem`;
     if (marginBottom) parentBlock.style.marginBottom = `${marginBottom}rem`;
+
+    if (corners === 'round') block.style.borderRadius = '20px';
   } else {
     block.innerHTML = 'Provide a valid counter Section Metadata';
   }

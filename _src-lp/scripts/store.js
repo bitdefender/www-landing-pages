@@ -3,6 +3,7 @@ import pagePromise from './page.js';
 import { targetPromise } from './target.js';
 import { getMetadata } from './lib-franklin.js';
 import Constants from './constants.js';
+import { getReportedCampaign } from './campaign.js';
 
 const page = await pagePromise;
 const target = await targetPromise;
@@ -104,7 +105,7 @@ const store = new Store({
 
       const buyLinkURL = new URL(targetOverride?.buyLink || buyLink);
       setUsercentricsId(buyLinkURL);
-      buyLinkURL.searchParams.set('REF', `${channel}_${product.campaign}`);
+      buyLinkURL.searchParams.set('REF', `${channel}_${getReportedCampaign(product.requestedCampaign, product.campaign)}`);
       targetOverride?.extraParameters?.forEach(({ key, value }) => {
         buyLinkURL.searchParams.set(key, value);
       });

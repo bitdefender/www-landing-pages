@@ -141,6 +141,7 @@ const LOCALISATIONS = {
   es: 'es-es',
   fr: 'fr-fr',
   it: 'it-it',
+  jp: 'ja-jp',
   nl: 'nl-nl',
   pt: 'pt-pt',
   ro: 'ro-ro',
@@ -452,13 +453,18 @@ function matchDimension(targetNode, selector, { property, measure, isEnabled }) 
     });
   };
 
-  const resizeObserver = new ResizeObserver(() => matcher.schedule());
+  // next frame, to avoid the "ResizeObserver loop" error
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => requestAnimationFrame(matcher.schedule))
+    : null;
 
   const observeElements = () => {
     targetNode.querySelectorAll(selector).forEach((element) => {
       if (observedElements.has(element)) return;
       observedElements.add(element);
-      resizeObserver.observe(element);
+      if (resizeObserver) {
+        resizeObserver.observe(element);
+      }
     });
   };
 

@@ -31,11 +31,16 @@ const createLoader = () => {
   return wrapper;
 };
 
-// the decoded value comes from the query string, so only http(s) URLs may reach an href
+// bitdefender.com and its subdomains (store, checkout, www...)
+const ALLOWED_HOST = /^([a-z0-9-]+\.)*bitdefender\.com$/;
+
+// the decoded value comes from the query string, so anyone can write it: only http(s) URLs on
+// Bitdefender's own hosts may be navigated to or reach an href (javascript: would run in our origin)
 const toSafeUrl = (value) => {
   try {
     const url = new URL(value, window.location.href);
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    const isAllowed = ['http:', 'https:'].includes(url.protocol) && ALLOWED_HOST.test(url.hostname);
+    return isAllowed ? url.href : null;
   } catch (error) {
     return null;
   }
@@ -78,7 +83,45 @@ const wrapItemTitles = (block) => {
   });
 };
 
+// Variant rows are authored as extra block rows with two cells: "pcode: CODE1, CODE2" | content.
+// They are always removed from the page; when the pcode query param matches one, each table, heading
+// and text paragraph in its content replaces the default element of the same kind and position.
+const VARIANT_TAGS = ['table', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p'];
+
+const getDirect = (cell, tag) => [...cell.children]
+  .filter((el) => el.matches(tag) && !(tag === 'p' && el.querySelector('picture, img')));
+
+const applyPcodeVariant = (block) => {
+  const pcode = (getParam('pcode') || '').trim().toLowerCase();
+  let defaultCell = null;
+  let variantCell = null;
+
+  [...block.children].forEach((row) => {
+    const [labelCell, contentCell] = row.children;
+    const label = labelCell?.textContent.trim().match(/^pcode\s*[:=]\s*(.+)$/i);
+    if (!label || !contentCell) {
+      if (!defaultCell) defaultCell = row.firstElementChild;
+      return;
+    }
+    const codes = label[1].split(',').map((code) => code.trim().toLowerCase());
+    if (pcode && !variantCell && codes.includes(pcode)) variantCell = contentCell;
+    row.remove();
+  });
+
+  if (!defaultCell || !variantCell) return;
+
+  VARIANT_TAGS.forEach((tag) => {
+    const targets = getDirect(defaultCell, tag);
+    getDirect(variantCell, tag).forEach((el, index) => {
+      if (targets[index]) targets[index].replaceWith(el);
+      else defaultCell.append(el);
+    });
+  });
+};
+
 export default function decorate(block) {
+  applyPcodeVariant(block);
+
   if (block.closest('.superapp')) wrapItemTitles(block);
 
   const upgrade = getParam('upgrade');
@@ -86,16 +129,15 @@ export default function decorate(block) {
 
   const decoded = decodeUpgrade(upgrade);
   if (!decoded) return;
-  const redirectUrl = withSrc(decoded);
+  const redirectUrl = toSafeUrl(withSrc(decoded));
+  if (!redirectUrl) return;
 
   // superapp: no auto-redirect, the decoded URL goes on every "Try Family for Free" button instead,
   // including buttons of sections decorated after this block
   if (block.closest('.superapp')) {
-    const url = toSafeUrl(redirectUrl);
-    if (!url) return;
     const main = block.closest('main') || document.body;
-    setTryFamilyLinks(main, url);
-    new MutationObserver(() => setTryFamilyLinks(main, url)).observe(main, { childList: true, subtree: true });
+    setTryFamilyLinks(main, redirectUrl);
+    new MutationObserver(() => setTryFamilyLinks(main, redirectUrl)).observe(main, { childList: true, subtree: true });
     return;
   }
 

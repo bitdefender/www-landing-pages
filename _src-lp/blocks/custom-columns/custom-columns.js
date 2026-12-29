@@ -1,4 +1,11 @@
+import { getDatasetFromSection } from '../../scripts/utils.js';
+
 export default function decorate(block) {
+  const metaData = getDatasetFromSection(block);
+
+  const { backgroundcolor } = metaData;
+  if (backgroundcolor) block.style.backgroundColor = backgroundcolor;
+
   block.querySelectorAll('table').forEach((table) => {
     const firstRow = table.querySelector('tr');
 
@@ -9,12 +16,12 @@ export default function decorate(block) {
       .toLowerCase()
       .split(',')
       .map((style) => style.trim())
-      .filter(Boolean);
+      .filter((style) => /^[a-z]+(?:-[a-z]+)*$/.test(style));
 
-    if (styles.length) {
-      table.classList.add(...styles);
-      firstRow.remove();
-    }
+    if (!styles.some((style) => style.endsWith('-style'))) return;
+
+    table.classList.add(...styles);
+    firstRow.remove();
 
     const headingRow = table.querySelector('tr');
 

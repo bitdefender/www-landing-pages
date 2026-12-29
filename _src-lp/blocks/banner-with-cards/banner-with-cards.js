@@ -89,6 +89,7 @@ function createRadioBoxes(tableRadios, onSelectorClassM, onSelectorClass, idx, r
 function updatePrices(tablePrices, prodName, tablePricesText, product, productM, display) {
   const trialText = tablePrices.closest('.section').dataset.trialText;
   const showPrice = tablePrices.closest('.section').dataset.showPrice;
+  const savePercent = tablePrices.closest('.section').dataset.savePercent;
   let showPriceText;
   if (showPrice) showPriceText = tablePrices.querySelector('tr:last-of-type').innerText.trim();
 
@@ -116,10 +117,10 @@ function updatePrices(tablePrices, prodName, tablePricesText, product, productM,
     pricesBox.innerHTML = `<div>
       <div class="display-flex">
         <span class="prod-oldprice" ${render('data-store-price="full"')} ${hide()}></span>
-        <span class="prod-save" ${trialText ? 'style="display: none;"' : ''} ${hide('visibility')}> ${tablePricesText} <span ${render('data-store-discount="value"')}></span></span>
-        <div class="prod-percent" ${hide('visibility')}>
+        <span class="prod-save" ${trialText ? 'style="display: none;"' : ''} ${hide('visibility')}> ${tablePricesText} <span ${render(`data-store-discount="${savePercent ? 'percentage' : 'value'}"`)}></span></span>
+        ${savePercent ? '' : `<div class="prod-percent" ${hide('visibility')}>
           <span class="d-none percent" ${render('data-store-discount="percentage"')}></span>
-        </div>
+        </div>`}
       </div>
       <div class="display-flex">
         <span class="prod-newprice" ${newPrice}>${newPriceText}</span>
@@ -240,6 +241,8 @@ export default function decorate(block) {
   // apply newprice
   if (contentRightEl) {
     contentRightEl.innerHTML = contentRightEl?.innerHTML.replace(/xx/g, `<span ${storeProductAttributes(STORE_PRODUCT, 'vpn/10/1')}><span data-store-render data-store-price="discounted||full"></span></span>`);
+  } else {
+    parentBlock.classList.add('no-cards');
   }
 
   if (backgroundHide) parentBlock.classList.add(`hide-${backgroundHide}`);

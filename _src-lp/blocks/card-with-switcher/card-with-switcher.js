@@ -31,25 +31,102 @@ export default function decorate(block) {
 
   if (!content || !right) return;
 
-  const tables = right.querySelectorAll('table');
+  const tables = [...right.querySelectorAll('table')];
+
   const switcherTable = tables[0];
   const priceTable = tables[1];
   const buyTable = tables[2];
 
   if (!switcherTable || !priceTable || !buyTable) return;
 
-  /* Switcher */
-  const switcherCells = [...switcherTable.querySelectorAll('td')];
+  /*
+   * Initial selected product (1-based in dataset)
+   */
+  const selectedProduct = Math.min(
+    productList.length - 1,
+    Math.max(0, Number(section.dataset.selected || 1) - 1),
+  );
+
+  /*
+   * Convert table to div
+   */
+  const convertTable = (table, className) => {
+    const wrapper = document.createElement('div');
+
+    wrapper.className = className;
+
+    [...table.querySelectorAll(':scope > tbody > tr > td, :scope > tr > td')]
+      .forEach((td) => {
+        const cell = document.createElement('div');
+
+        cell.innerHTML = td.innerHTML;
+
+        wrapper.append(cell);
+      });
+
+    table.replaceWith(wrapper);
+
+    return wrapper;
+  };
+
+  /* Convert tables */
+  const switcher = convertTable(
+    switcherTable,
+    'card-switcher',
+  );
+
+  const price = convertTable(
+    priceTable,
+    'card-switcher-price-container',
+  );
+
+  const buy = convertTable(
+    buyTable,
+    'card-switcher-buy-container',
+  );
+
+  /*
+   * Extract price and save cells before creating the row
+   */
+  const priceCells = [...price.children];
+
+  const priceCell = priceCells[0];
+  const saveCell = priceCells[1];
+
+  if (!priceCell) return;
+
+  /*
+   * Price + switcher row
+   */
+  const priceSwitcherRow = document.createElement('div');
+
+  priceSwitcherRow.className = 'card-switcher-price-row';
+
+  price.parentNode.insertBefore(priceSwitcherRow, price);
+
+  /*
+   * Move save container outside the price row
+   */
+  if (saveCell) {
+    priceSwitcherRow.before(saveCell);
+  }
+
+  priceSwitcherRow.append(price, switcher);
+
+  /*
+   * Switcher
+   */
+  const switcherCells = [...switcher.children];
 
   switcherCells.forEach((cell, index) => {
+    cell.classList.add('card-switcher-cell');
     cell.dataset.product = index;
-
-    if (index === 0) {
-      cell.classList.add('active');
-    }
+    cell.classList.toggle('active', index === selectedProduct);
   });
 
-  /* Text variants */
+  /*
+   * Text variants
+   */
   content.querySelectorAll('li').forEach((li) => {
     if (!li.textContent.includes('|')) return;
 
@@ -59,41 +136,47 @@ export default function decorate(block) {
       <span
         class="card-switcher-value"
         data-product="${index}"
-        ${index ? 'hidden' : ''}
+        ${index !== selectedProduct ? 'hidden' : ''}
       >
         ${value}
       </span>
     `).join('');
   });
 
-  /* Prices */
-  const priceCells = priceTable.querySelectorAll('td');
-
-  const priceCell = priceCells[0];
-  const saveCell = priceCells[1];
-
+  /*
+   * Prices
+   */
   priceCell.innerHTML = productData.map((product, index) => `
     <div
       class="card-switcher-price"
       data-product="${index}"
-      ${index ? 'hidden' : ''}
+      ${index !== selectedProduct ? 'hidden' : ''}
     >
-      <span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span>
       <span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>
     </div>
   `).join('');
   priceCell.querySelectorAll('.card-switcher-price').forEach((element, index) => {
-    wrapWithProduct(element, index, index === 0 ? 'info' : '');
+    wrapWithProduct(element, index, index === selectedProduct ? 'info' : '');
   });
 
+  /*
+   * Save prices
+   */
   if (saveCell) {
+    const saveTxt = saveCell.innerText;
+
     saveCell.innerHTML = productData.map((product, index) => `
       <div
         class="card-switcher-save"
         data-product="${index}"
-        ${index ? 'hidden' : ''}
+        ${index !== selectedProduct ? 'hidden' : ''}
       >
-        <span data-store-render data-store-discount="value" data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility"></span>
+        <div class="card-old-save-price">
+          <span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span>
+          <span class="prod-save" data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility">
+            ${saveTxt.replace('0', '<span data-store-render data-store-discount="value"></span>')}
+          </span>
+        </div>
       </div>
     `).join('');
     saveCell.querySelectorAll('.card-switcher-save').forEach((element, index) => {
@@ -101,12 +184,13 @@ export default function decorate(block) {
     });
   }
 
-  /* Buy buttons */
-  const buyCell = buyTable.querySelector('td');
+  /*
+   * Buy buttons
+   */
+  const existingButtons = [...buy.querySelectorAll('a')];
+  const buttonText = buy.textContent.trim();
 
-  if (!buyCell) return;
-
-  const existingButtons = [...buyCell.querySelectorAll('a')];
+  buy.innerHTML = '';
 
   if (existingButtons.length) {
     existingButtons.forEach((button, index) => {
@@ -114,50 +198,50 @@ export default function decorate(block) {
 
       wrapper.className = 'card-switcher-buy';
       wrapper.dataset.product = index;
-      wrapper.hidden = index !== 0;
+      wrapper.hidden = index !== selectedProduct;
 
-      button.parentElement.replaceWith(wrapper);
+      const newButton = button.cloneNode(true);
 
-      button.classList.add('red-buy-button');
+      newButton.classList.add('red-buy-button');
 
-      wrapper.append(button);
+      wrapper.append(newButton);
+      buy.append(wrapper);
     });
   } else {
-    const buttonText = buyCell.textContent.trim();
-
-    buyCell.innerHTML = '';
-
     productData.forEach((product, index) => {
       const wrapper = document.createElement('div');
 
       wrapper.className = 'card-switcher-buy';
       wrapper.dataset.product = index;
-      wrapper.hidden = index !== 0;
+      wrapper.hidden = index !== selectedProduct;
 
       wrapper.innerHTML = `
-      <a
-        href="#"
-        class="red-buy-button await-loader"
-        data-store-render
-        data-store-buy-link="${product.trialDuration}"
-      >
-        ${buttonText}
-      </a>
-    `;
+        <a
+          href="#"
+          class="red-buy-button await-loader"
+          data-store-render
+          data-store-buy-link="${product.trialDuration}"
+        >
+          ${buttonText}
+        </a>
+      `;
 
       wrapWithProduct(wrapper, index);
-      buyCell.append(wrapper);
+      buy.append(wrapper);
     });
   }
 
-  /* Switch */
-  switcherTable.addEventListener('click', (event) => {
-    const cell = event.target.closest('td[data-product]');
+  /*
+   * Switch
+   */
+  switcher.addEventListener('click', (event) => {
+    const cell = event.target.closest('.card-switcher-cell');
 
-    if (!cell) return;
+    if (!cell || !switcher.contains(cell)) return;
 
     const selected = Number(cell.dataset.product);
 
+    /* Active switcher */
     switcherCells.forEach((item) => {
       item.classList.toggle(
         'active',
@@ -165,28 +249,24 @@ export default function decorate(block) {
       );
     });
 
-    block
-      .querySelectorAll('.card-switcher-value')
-      .forEach((item) => {
-        item.hidden = Number(item.dataset.product) !== selected;
-      });
+    /* Text */
+    block.querySelectorAll('.card-switcher-value').forEach((item) => {
+      item.hidden = Number(item.dataset.product) !== selected;
+    });
 
-    block
-      .querySelectorAll('.card-switcher-price')
-      .forEach((item) => {
-        item.hidden = Number(item.dataset.product) !== selected;
-      });
+    /* Price */
+    block.querySelectorAll('.card-switcher-price').forEach((item) => {
+      item.hidden = Number(item.dataset.product) !== selected;
+    });
 
-    block
-      .querySelectorAll('.card-switcher-save')
-      .forEach((item) => {
-        item.hidden = Number(item.dataset.product) !== selected;
-      });
+    /* Save */
+    block.querySelectorAll('.card-switcher-save').forEach((item) => {
+      item.hidden = Number(item.dataset.product) !== selected;
+    });
 
-    buyCell
-      .querySelectorAll('.card-switcher-buy')
-      .forEach((item) => {
-        item.hidden = Number(item.dataset.product) !== selected;
-      });
+    /* Buy */
+    buy.querySelectorAll('.card-switcher-buy').forEach((item) => {
+      item.hidden = Number(item.dataset.product) !== selected;
+    });
   });
 }

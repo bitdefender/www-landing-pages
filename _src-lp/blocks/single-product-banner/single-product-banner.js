@@ -3,6 +3,7 @@ import { productAliases } from '../../scripts/scripts.js';
 import { getBackgroundImageUrl, parseStoreProduct, wrapChildrenWithProduct } from '../../scripts/utils.js';
 
 const NO_DISCOUNT = '!it.option.price.discounted';
+const DEFAULT_PRICES_NEWPRICE = '<span class=\'prod-newprice\' data-store-render data-store-price="discounted||full"></span>';
 // the block is rebuilt from innerHTML, so the store scopes are added at the end, where this attribute says
 const STORE_PRODUCT_ATTRIBUTE = 'data-spb-store-product';
 const STORE_EVENT_ATTRIBUTE = 'data-spb-store-event';
@@ -43,6 +44,7 @@ export default function decorate(block) {
   const parentBlockStyle = block.closest('.section').style;
   const blockStyle = block.style;
   const metaData = block.closest('.section').dataset;
+  const hasDefaultPrices = ['defaultPrices', 'defaultprices'].some((key) => Object.prototype.hasOwnProperty.call(metaData, key));
 
   // config new elements
   const {
@@ -55,7 +57,21 @@ export default function decorate(block) {
 
   const tablePrices = contentRightEl.querySelector('table');
   const tableBuybtn = contentRightEl.querySelector('table:last-of-type');
+  tableBuybtn.style.display = 'none';
   const buyButtonText = tableBuybtn.textContent;
+  const priceOutput = hasDefaultPrices ? document.createElement('div') : tablePrices;
+  const buyOutput = hasDefaultPrices ? document.createElement('div') : tableBuybtn;
+
+  if (hasDefaultPrices) {
+    priceOutput.className = 'default-prices-output';
+    buyOutput.className = 'default-buy-output';
+    if (tablePrices === tableBuybtn) {
+      tablePrices.replaceWith(priceOutput, buyOutput);
+    } else {
+      tablePrices.replaceWith(priceOutput);
+      tableBuybtn.replaceWith(buyOutput);
+    }
+  }
 
   if (backgroundColor) parentBlockStyle.backgroundColor = backgroundColor;
   if (textColor) blockStyle.color = textColor;
@@ -91,6 +107,7 @@ export default function decorate(block) {
     }
     const selectorBoxOptions = ['yearly', 'monthly'];
     const selectorBoxTexts = Array.from(tablePrices.querySelectorAll('td')).map((td) => td.innerHTML);
+    tablePrices.style.display = 'none';
 
     productsAsList.forEach((item, idx) => {
       // eslint-disable-next-line prefer-const
@@ -125,6 +142,15 @@ export default function decorate(block) {
             <span class='prod-oldprice' data-store-render data-store-price="full" data-store-hide="${NO_DISCOUNT}"></span>
             <span class='prod-save greenTag d-inline' data-store-render data-store-discount="value" data-store-hide="${NO_DISCOUNT}" data-store-hide-type="visibility"></span>
           </div>`;
+      } else if (hasDefaultPrices) {
+        priceFull = `
+          <div class="price-comparison" data-store-hide="${NO_DISCOUNT}" data-store-hide-type="visibility">
+            <span class='prod-oldprice' data-store-render data-store-price="full"></span>
+            <span class="discount-label"><span class='prod-percent' data-store-render data-store-discount="percentage"></span> OFF</span>
+          </div>
+          <div class="priced">
+            ${DEFAULT_PRICES_NEWPRICE}
+          </div>`;
       } else {
         priceFull = `
           <div class="d-flex justify-content-center priced">
@@ -134,10 +160,17 @@ export default function decorate(block) {
 
       if (Constants.MONTHLY_PRODUCTS.includes(prodName)) {
         billed = billedMonthly?.replace('XX', '<span class=\'d-inline-flex\' data-store-render data-store-price="discounted||full"></span>');
-        priceFull = `
+        if (hasDefaultPrices) {
+          priceFull = priceFull.replace(
+            DEFAULT_PRICES_NEWPRICE,
+            `${DEFAULT_PRICES_NEWPRICE}<span class="per-month"> ${per ? `/${per}` : ''}</span>`,
+          );
+        } else {
+          priceFull = `
         <div class="d-flex justify-content-center priced">
         <span class='prod-newprice' data-store-render data-store-price="discounted||full"></span><span class="per-month">  ${per ? `/${per}` : ''}</span>
         </div>`;
+        }
       }
 
       pricesBox.className = `${prodName}_box prices_box ${idx === 0 ? 'yearly' : 'monthly'} ${show} await-loader`;
@@ -146,7 +179,7 @@ export default function decorate(block) {
         ${priceFull}
         ${billed ? `<div class="d-flex justify-content-center billed">${billed}</div>` : ''}
       </div>`;
-      tablePrices.appendChild(pricesBox);
+      priceOutput.appendChild(pricesBox);
 
       // checkboxes options:
       let saveText = selectorBoxTexts[idx];
@@ -155,7 +188,7 @@ export default function decorate(block) {
         saveText = saveText.replace(/<strong>/g, `<span class="greenTag" data-store-hide="${NO_DISCOUNT}">`).replace(/<\/strong>/g, '</span>').replace(/0/g, '<b data-store-render data-store-discount="value"></b>');
       }
 
-      if (selectorBoxTexts.length >= 2 && saveText.trim() !== '') {
+      if (selectorBoxTexts.length >= 2 && saveText?.trim()) {
         const hasStoreRender = saveText.includes('data-store-render');
         selectorBox.innerHTML += `
           <div class="d-flex ${idx === 0 ? 'active' : ''}">
@@ -165,11 +198,11 @@ export default function decorate(block) {
         `;
       }
 
-      if (type && type === 'slide') {
-        const parentElement = tablePrices.parentNode; // Get the parent of tablePrices
-        parentElement.insertBefore(selectorBox, tablePrices);
+      if (type === 'slide' && !hasDefaultPrices) {
+        const parentElement = priceOutput.parentNode;
+        parentElement.insertBefore(selectorBox, priceOutput);
       } else {
-        tablePrices.appendChild(selectorBox);
+        priceOutput.appendChild(selectorBox);
       }
 
       // buylink
@@ -177,7 +210,7 @@ export default function decorate(block) {
       buyButton.className = `buy_box buy_box_${prodName} ${idx === 0 ? 'yearly' : 'monthly'} ${show}`;
       buyButton.innerHTML = `<a href='#' title='Bitdefender ${onSelectorClass}' class='red-buy-button await-loader' data-store-render data-store-buy-link="${trialDuration}" referrerpolicy="no-referrer-when-downgrade">${buyButtonText}</a>`;
       markStoreProduct(buyButton, item);
-      tableBuybtn.appendChild(buyButton);
+      buyOutput.appendChild(buyButton);
     });
   } else {
     if (!product) return;
@@ -193,12 +226,12 @@ export default function decorate(block) {
     pricesBox.className = 'pricesBox await-loader';
     pricesBox.innerHTML = `<div class='prod-oldprice' data-store-render data-store-price="full" data-store-hide="${NO_DISCOUNT}"></div>`;
     pricesBox.innerHTML += '<div class=\'prod-newprice\' data-store-render data-store-price="discounted||full"></div>';
-    tablePrices.appendChild(pricesBox);
+    priceOutput.appendChild(pricesBox);
 
     // buylink
     const buyButton = document.createElement('div');
     buyButton.innerHTML = `<a href='#' title='Bitdefender ${onSelectorClass}' class='red-buy-button await-loader' data-store-render data-store-buy-link="${trialDuration}" referrerpolicy="no-referrer-when-downgrade">${tableBuybtn.textContent}</a>`;
-    tableBuybtn.appendChild(buyButton);
+    buyOutput.appendChild(buyButton);
     tableBuybtn.style.display = 'none';
 
     // discount bulina:

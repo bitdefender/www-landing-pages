@@ -27,6 +27,26 @@ const newPriceMonthlyHtml = (className = '') => storePrice('discounted-monthly||
 const oldPriceHtml = (className = '') => storePrice('full', className);
 const oldPriceMonthlyHtml = (className = '') => storePrice('full-monthly', className);
 
+/**
+ * Buy link rendered by the store. An authored link keeps its URL, the store only adds
+ * the product data (data-product, data-buy-price...), see keepAuthoredHref.
+ * @param {string} [href] authored link
+ * @param {string} [trialDuration]
+ * @returns {string}
+ */
+const buyLinkAttributes = (href, trialDuration) => `href="${href || '#'}" ${href ? `data-authored-href="${href}"` : ''} data-store-render data-store-buy-link="${trialDuration || ''}"`;
+
+/**
+ * The store sets the href of every buy link it renders, the authored one is put back.
+ * @param {HTMLAnchorElement} link
+ */
+function keepAuthoredHref(link) {
+  const { authoredHref } = link.dataset;
+  new MutationObserver(() => {
+    if (link.getAttribute('href') !== authoredHref) link.setAttribute('href', authoredHref);
+  }).observe(link, { attributes: true, attributeFilter: ['href'] });
+}
+
 function hideWhenNoDiscount(element, hideType = '') {
   // the first rule wins, e.g. a paragraph removed because of its old price stays removed
   if (!element || element.hasAttribute('data-store-hide')) return;
@@ -75,59 +95,67 @@ function updateTagsMargin(block) {
 function initializeSlider(block) {
   const slidesContainer = block.closest('.slider-container');
   const slidesWrapper = slidesContainer.querySelector('.slides-wrapper');
-  const slides = slidesContainer.querySelectorAll('.slide');
+  const slides = slidesWrapper.querySelectorAll('.slide');
   const leftArrow = slidesContainer.querySelector('.arrow.left');
   const rightArrow = slidesContainer.querySelector('.arrow.right');
   const bullets = slidesContainer.querySelectorAll('.bulletsSlider .bullet');
 
-  let currentIndex = 0;
-  const updateSlider = () => {
-    const boxSize = slides[0].offsetWidth;
-    // Update slide position
-    slidesWrapper.style.transform = `translateX(-${currentIndex * boxSize}px)`;
+  if (!slides.length || !leftArrow || !rightArrow) return;
 
-    // Update bullets' active state
-    bullets.forEach((bullet, index) => {
-      bullet.classList.toggle('active', index === currentIndex);
-    });
+  // The track scrolls natively with scroll-snap. CSS handles smooth scrolling
+  // and reduced motion, and keeps the slide snapped after a rotation. Slides
+  // are full width, so the scroll position gives the current slide.
+  const last = slides.length - 1;
+  const slideAt = () => Math.min(
+    last,
+    Math.round(slidesWrapper.scrollLeft / slidesWrapper.clientWidth),
+  );
+  // slide an arrow or bullet is scrolling to, so quick taps build on it
+  let target = null;
+  let shown;
 
-    // Update arrow states
-    leftArrow.disabled = currentIndex === 0;
-    rightArrow.disabled = currentIndex === slides.length - 1;
-
-    // inactive arrows
-    leftArrow.classList.toggle('inactive', currentIndex === 0);
-    rightArrow.classList.toggle('inactive', currentIndex === slides.length - 1);
+  const updateControls = (index) => {
+    if (index === shown) return;
+    shown = index;
+    bullets.forEach((bullet, i) => bullet.classList.toggle('active', i === index));
+    leftArrow.disabled = index === 0;
+    rightArrow.disabled = index === last;
+    leftArrow.classList.toggle('inactive', index === 0);
+    rightArrow.classList.toggle('inactive', index === last);
   };
 
-  // Event listeners for arrows
-  leftArrow.addEventListener('click', () => {
-    if (currentIndex > 0) {
-      currentIndex -= 1;
-      updateSlider();
-    }
-  });
+  const goTo = (index) => {
+    if (index < 0 || index > last || index === (target ?? slideAt())) return;
+    target = index;
+    updateControls(index);
+    slidesWrapper.scrollTo({ left: index * slidesWrapper.clientWidth });
+  };
 
-  rightArrow.addEventListener('click', () => {
-    if (currentIndex < slides.length - 1) {
-      currentIndex += 1;
-      updateSlider();
-    }
-  });
+  const settle = () => {
+    target = null;
+    updateControls(slideAt());
+  };
 
-  // Event listeners for bullets
-  bullets.forEach((bullet) => {
-    bullet.addEventListener('click', () => {
-      const index = parseInt(bullet.dataset.index, 10);
-      if (index >= 0 && index < slides.length) {
-        currentIndex = index;
-        updateSlider();
-      }
-    });
-  });
+  slidesWrapper.addEventListener('scroll', () => {
+    if (target === null) updateControls(slideAt());
+  }, { passive: true });
 
-  // Initialize the slider
-  updateSlider();
+  if ('onscrollend' in window) {
+    slidesWrapper.addEventListener('scrollend', settle);
+  } else {
+    // Safari before 26.2 has no scrollend
+    let settleTimer;
+    slidesWrapper.addEventListener('scroll', () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 100);
+    }, { passive: true });
+  }
+
+  leftArrow.addEventListener('click', () => goTo((target ?? slideAt()) - 1));
+  rightArrow.addEventListener('click', () => goTo((target ?? slideAt()) + 1));
+  bullets.forEach((bullet, i) => bullet.addEventListener('click', () => goTo(i)));
+
+  updateControls(0);
 }
 
 function extractBuyLinks(tdElement) {
@@ -259,6 +287,8 @@ export default function decorate(block) {
     if (individualSwitchText && familySwitchText) {
       const partsIndividual = individualSwitchText.split('|');
       const partsFamily = familySwitchText.split('|');
+      const individualSubtitle = partsIndividual.slice(1).join('|');
+      const familySubtitle = partsFamily.slice(1).join('|');
       switchBox.classList.add('switchBox');
       switchBox.innerHTML = `
         ${switchText ? `<div class="switch-text"><strong>${switchText}</strong></div>` : ''}
@@ -269,12 +299,12 @@ export default function decorate(block) {
           </span>
           <span class="label right">
             <span class="d-flex">${partsIndividual[0]}</span>
-            ${partsIndividual[1] ? `<hr><p>${partsIndividual[1]}</p>` : ''}
+            ${individualSubtitle ? `<hr><p>${individualSubtitle}</p>` : ''}
           </span>
 
           <span class="label left">
             <span class="d-flex">${partsFamily[0]}</span>
-            ${partsFamily[1] ? `<hr><p>${partsFamily[1]}</p>` : ''}
+            ${familySubtitle ? `<hr><p>${familySubtitle}</p>` : ''}
           </span>
         </label>
       `;
@@ -553,7 +583,7 @@ export default function decorate(block) {
               </div>` : billed?.innerText}
 
               ${replaceBuyLinks ? `<div class="buy-btn${!buyLinkObj.text ? ' no-text' : ''}">
-                <a class="red-buy-button" ${buyLinkObj.href ? `href="${buyLinkObj.href}"` : `href="#" data-store-render data-store-buy-link="${optionProducts[idx].trialDuration}"`} title="Bitdefender">
+                <a class="red-buy-button" ${buyLinkAttributes(buyLinkObj.href, optionProducts[idx].trialDuration)} title="Bitdefender">
                   ${buyLinkObj.text.includes('0%') ? buyLinkObj.text.replace('0%', percentHtml()) : buyLinkObj.text}
                 </a>
               </div>` : `<div class="buy-btn${!buyLinkText ? ' no-text' : ''}">
@@ -603,7 +633,7 @@ export default function decorate(block) {
 
       const cardWrapper = document.createElement('div');
       cardWrapper.innerHTML = `
-        <div class="prod_box${greenTag?.innerText.trim() && ' hasGreenTag'} index${key} ${individual ? (key < productsAsList.length / 2 && 'individual-box') || 'family-box' : ''}${type === 'mobileSlider' ? 'slide' : ''}">
+        <div class="prod_box${greenTag?.innerText.trim() && ' hasGreenTag'} index${key} ${individual ? (key < productsAsList.length / 2 && 'individual-box') || 'family-box' : ''}${type === 'mobileSlider' ? ' slide' : ''}">
           <div class="inner_prod_box ${parentSection.classList.contains(`blue-header-${key + 1}`) ? 'blue-header' : ''}">
           ${divBulina}
             ${greenTag?.innerText.trim() ? `<div class="greenTag2">${greenTag.innerText.trim()}</div>` : ''}
@@ -675,7 +705,7 @@ export default function decorate(block) {
                 </button>
               </div>`
             : replaceBuyLinks ? `<div class="buy-btn${!buyLinkObj.text ? ' no-text' : ''}">
-                <a class="red-buy-button" href="${buyLinkObj.href || '#'}" title="Bitdefender">${buyLinkObj.text.includes('0%') ? buyLinkObj.text.replace('0%', percentHtml()) : buyLinkObj.text}</a>
+                <a class="red-buy-button" ${buyLinkAttributes(buyLinkObj.href, trialDuration)} title="Bitdefender">${buyLinkObj.text.includes('0%') ? buyLinkObj.text.replace('0%', percentHtml()) : buyLinkObj.text}</a>
               </div>`
               : `<div class="buy-btn${!buyLinkText ? ' no-text' : ''}">
                   <a class="red-buy-button await-loader" href="#" data-store-render data-store-buy-link="${trialDuration}" title="Bitdefender">${buyLinkText.includes('0%') ? buyLinkText.replace('0%', percentHtml()) : buyLinkText}</a>
@@ -692,6 +722,7 @@ export default function decorate(block) {
       const card = cardWrapper.firstElementChild;
 
       addNoDiscountRules(card);
+      card.querySelectorAll('a[data-authored-href]').forEach(keepAuthoredHref);
 
       // the VPN checkbox adds the VPN to the product as a bundle,
       // the label shows the prices of the VPN alone
@@ -1008,10 +1039,11 @@ export default function decorate(block) {
     });
   }
 
-  const resizeObserver = new ResizeObserver(() => {
+  // next frame, to avoid the "ResizeObserver loop" error
+  const resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => {
     updateMargin();
     updateTagsMargin(block);
-  });
+  }));
   resizeObserver.observe(block.parentElement || block);
   window.addEventListener('resize', updateMargin);
   setTimeout(() => updateMargin(), 0);
