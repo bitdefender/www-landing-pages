@@ -453,23 +453,23 @@ export function maxDiscount() {
   }
 }
 
+export function getPagesPrefix() {
+  const { hostname, pathname } = window.location;
+  return hostname === 'www.bitdefender.com' || pathname.startsWith('/pages/') ? '/pages' : '';
+}
+
 async function fetchTrialLinks() {
   // If cached data exists, return it directly
   if (window.cachedTrialLInks) {
     return window.cachedTrialLInks;
   }
 
-  const defaultJsonFilePath = '/triallinks.json';
-  const jsonFilePath = window.location.hostname === 'www.bitdefender.com'
-    ? `https://${window.location.hostname}/pages/triallinks.json`
-    : defaultJsonFilePath;
-
   try {
-    const response = await fetch(jsonFilePath);
+    const response = await fetch(`${getPagesPrefix()}/triallinks.json`);
 
     if (!response.ok) {
       console.error(`Failed to fetch data. Status: ${response.status}`);
-      return {};
+      return null;
     }
 
     const { data = [] } = await response.json();
@@ -479,7 +479,7 @@ async function fetchTrialLinks() {
     return data;
   } catch (error) {
     console.error(`Error fetching Zuora config: ${error.message}`);
-    return {};
+    return null;
   }
 }
 
