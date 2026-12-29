@@ -89,27 +89,29 @@ const resolveCampaign = async ({ campaign }) => {
 /**
  * Trial links always go to the 2checkout store (store.bitdefender.com). The de and nl buy links
  * are zuora ones, so their coupons are not the store's: like the legacy engine, the trial link
- * takes the coupon of the en-mt (EUR) store instead.
- * @returns {Promise<Map<string, {slots: number, months: number, coupon: string}[]>>}
- * product id -> variations
+ * takes the coupon of the en-mt (EUR) store, for the campaign the page asks for.
+ * @type {Map<string, Promise<{slots: number, months: number, coupon?: string}[]>>}
  */
-let euroStoreCouponsPromise;
-const getEuroStoreCoupons = () => {
-  euroStoreCouponsPromise ??= fetch('https://www.bitdefender.com/p-api/v1/campaigns/default/csg/coupons/locale/en-mt')
-    .then((response) => (response.ok ? response.json() : {}))
-    .then(({ bundleIds = [] }) => new Map(bundleIds.map(({ bundleId, variations }) => [bundleId, variations])))
-    .catch((error) => {
-      // eslint-disable-next-line no-console
-      console.error(error);
-      return new Map();
-    });
-  return euroStoreCouponsPromise;
-};
+const euroStoreOptions = new Map();
+const getEuroStoreCoupon = async (product, option) => {
+  const campaign = product.requestedCampaign;
+  const key = `${product.id}|${campaign || ''}`;
+  if (!euroStoreOptions.has(key)) {
+    const url = `https://www.bitdefender.com/p-api/v1/products/${product.id}/locale/en-mt${campaign ? `/campaign/${encodeURIComponent(campaign)}` : ''}`;
+    euroStoreOptions.set(key, fetch(url)
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((data) => data?.product?.options || [])
+      .catch((error) => {
+        // eslint-disable-next-line no-console
+        console.error(error);
+        return [];
+      }));
+  }
 
-const getEuroStoreCoupon = async (product, option) => (await getEuroStoreCoupons())
-  .get(product.id)
-  ?.find(({ slots, months }) => slots === option.devices && months === option.subscription)
-  ?.coupon;
+  return (await euroStoreOptions.get(key))
+    .find(({ slots, months }) => slots === option.devices && months === option.subscription)
+    ?.coupon;
+};
 
 const setUsercentricsId = (url) => {
   if (window.UC_UI) {
@@ -157,6 +159,11 @@ const store = new Store({
         trialLinkURL.searchParams.set('LANG', page.country);
         trialLinkURL.searchParams.set('CURRENCY', 'EUR');
         trialLinkURL.searchParams.set('DCURRENCY', 'EUR');
+      } else if (!buyLinkURL.searchParams.has('CURRENCY') && product.currency) {
+        // checkout.bitdefender.com (truesubs) buy links carry no currency either, the trial link
+        // would keep the one of its triallinks.json row (e.g. USD for en-ca), which the coupon doesn't match
+        trialLinkURL.searchParams.set('CURRENCY', product.currency);
+        trialLinkURL.searchParams.set('DCURRENCY', product.currency);
       }
 
       const coupon = page.getParamValue('coupon')
