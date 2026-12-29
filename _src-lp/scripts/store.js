@@ -86,6 +86,31 @@ const resolveCampaign = async ({ campaign }) => {
     || undefined;
 };
 
+/**
+ * Trial links always go to the 2checkout store (store.bitdefender.com). The de and nl buy links
+ * are zuora ones, so their coupons are not the store's: like the legacy engine, the trial link
+ * takes the coupon of the en-mt (EUR) store instead.
+ * @returns {Promise<Map<string, {slots: number, months: number, coupon: string}[]>>}
+ * product id -> variations
+ */
+let euroStoreCouponsPromise;
+const getEuroStoreCoupons = () => {
+  euroStoreCouponsPromise ??= fetch('https://www.bitdefender.com/p-api/v1/campaigns/default/csg/coupons/locale/en-mt')
+    .then((response) => (response.ok ? response.json() : {}))
+    .then(({ bundleIds = [] }) => new Map(bundleIds.map(({ bundleId, variations }) => [bundleId, variations])))
+    .catch((error) => {
+      // eslint-disable-next-line no-console
+      console.error(error);
+      return new Map();
+    });
+  return euroStoreCouponsPromise;
+};
+
+const getEuroStoreCoupon = async (product, option) => (await getEuroStoreCoupons())
+  .get(product.id)
+  ?.find(({ slots, months }) => slots === option.devices && months === option.subscription)
+  ?.coupon;
+
 const setUsercentricsId = (url) => {
   if (window.UC_UI) {
     url.searchParams.set('ucControllerId', window.UC_UI.getControllerId());
@@ -114,7 +139,9 @@ const store = new Store({
       // so the visitor IDs have to be part of the link itself
       return target.appendVisitorIDsTo(buyLinkURL.href);
     },
-    trialLink: async ({ trialLink, buyLink, option }) => {
+    trialLink: async ({
+      trialLink, buyLink, product, option,
+    }) => {
       if (!trialLink) return undefined;
 
       const trialLinkURL = new URL(trialLink);
@@ -125,13 +152,17 @@ const store = new Store({
       });
 
       // zuora (de, nl) buy links carry no currency, the trial store expects EUR
-      if (['de', 'nl'].includes(page.country)) {
+      const isZuora = ['de', 'nl'].includes(page.country);
+      if (isZuora) {
         trialLinkURL.searchParams.set('LANG', page.country);
         trialLinkURL.searchParams.set('CURRENCY', 'EUR');
         trialLinkURL.searchParams.set('DCURRENCY', 'EUR');
       }
 
-      const coupon = page.getParamValue('coupon') || getMetadata('coupon') || option.coupon;
+      const coupon = page.getParamValue('coupon')
+        || getMetadata('coupon')
+        || (isZuora && await getEuroStoreCoupon(product, option))
+        || option.coupon;
       if (coupon) trialLinkURL.searchParams.set('COUPON', coupon);
       trialLinkURL.searchParams.set('SRC', window.location.origin + window.location.pathname);
       setUsercentricsId(trialLinkURL);
