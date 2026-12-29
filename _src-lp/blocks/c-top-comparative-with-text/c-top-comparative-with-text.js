@@ -170,14 +170,14 @@ export default function decorate(block) {
           const loaderClasses = !isEmptyProduct ? 'await-loader' : '';
           const storeRender = (attributes) => (!isEmptyProduct ? `data-store-render ${attributes}` : '');
           pricesDiv = `<div class="prices_box ${loaderClasses}">`;
-          pricesDiv += `<span class="prod-oldprice" ${storeRender('data-store-price="full" data-store-hide="!it.option.price.discounted"')}></span>`;
-          if (discount && !isEmptyProduct) pricesDiv += `<span class="percent" ${storeRender('data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility"')}><span class="percent" ${storeRender('data-store-discount="percentage"')}></span> OFF</span>`;
+          pricesDiv += `<span class="prod-oldprice" ${storeRender('data-store-price="full" data-store-hide="!it.option.price.ownDiscounted"')}></span>`;
+          if (discount && !isEmptyProduct) pricesDiv += `<span class="percent" ${storeRender('data-store-hide="!it.option.price.ownDiscounted" data-store-hide-type="visibility"')}><span class="percent" ${storeRender('data-store-discount="percentage"')}></span> OFF</span>`;
           pricesDiv += `<span class="prod-newprice" ${storeRender('data-store-price="discounted||full"')}></span>`;
           pricesDiv += '</div>';
           if (bulinaText && (isActiveCard || isLastCard) && !isEmptyProduct) {
             const bulinaSplitted = bulinaText.split(',');
             // hidden until the store shows it, only when the product has a discount
-            pricesDiv += `<div class="prod-percent green_bck_circle medium" style="visibility: hidden" ${storeRender('data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility"')}>
+            pricesDiv += `<div class="prod-percent green_bck_circle medium" style="visibility: hidden" ${storeRender('data-store-hide="!it.option.price.ownDiscounted" data-store-hide-type="visibility"')}>
               <span class="bulina_text1"><b ${storeRender('data-store-discount="percentage"')}></b></span>
               <span class="bulina_text2">${bulinaSplitted[1]}</span>
             </div>`;

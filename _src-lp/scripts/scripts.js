@@ -707,12 +707,23 @@ const deriveStoreValues = async ({ option }) => {
   const fullPrice = option.getPrice({ currency: false });
   const discountedPrice = option.getDiscountedPrice({ currency: false }) || fullPrice;
 
+  // The price of the product without the bundles added to it (e.g. a VPN checkbox).
+  // A bundle's prices are the sums of its options'.
+  const bundles = option.getBundle?.() || [];
+  const ownFullPrice = bundles.reduce((price, { option: bundle }) => price
+    - bundle.getPrice({ currency: false }), fullPrice);
+  const ownDiscountedPrice = bundles.reduce((price, { option: bundle }) => price
+    - (bundle.getDiscountedPrice({ currency: false }) || bundle.getPrice({ currency: false })), discountedPrice);
+
   return {
     option: {
       price: {
         fullYearly: format(fullPrice * 12),
         discountedYearly: format(discountedPrice * 12),
         zero: format(0),
+        // empty when the product itself has no discount, even if a bundle added to it has one:
+        // blocks still on the legacy engine on live show their discount texts based on it
+        ownDiscounted: ownFullPrice - ownDiscountedPrice >= 0.01 ? format(ownDiscountedPrice) : '',
       },
     },
   };

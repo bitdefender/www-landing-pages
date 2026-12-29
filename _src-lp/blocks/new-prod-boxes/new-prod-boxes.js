@@ -12,7 +12,7 @@ import Constants from '../../scripts/constants.js';
 // the VPN that can be added to a product as a bundle
 const VPN_BUNDLE = { productId: 'vpn', devices: '10', subscription: '1' };
 
-const NO_DISCOUNT = '!it.option.price.discounted';
+const NO_DISCOUNT = '!it.option.price.ownDiscounted';
 
 // markup rendered by the store
 const storePrice = (price, className = '') => `<span${className ? ` class="${className}"` : ''} data-store-render data-store-price="${price}"></span>`;

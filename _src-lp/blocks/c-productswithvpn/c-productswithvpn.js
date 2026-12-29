@@ -42,12 +42,12 @@ function buyNowWithoutDiscount(button) {
   parents.forEach((parent) => {
     const withDiscount = document.createElement('span');
     withDiscount.setAttribute('data-store-render', '');
-    withDiscount.setAttribute('data-store-hide', '!it.option.price.discounted');
+    withDiscount.setAttribute('data-store-hide', '!it.option.price.ownDiscounted');
     withDiscount.append(...parent.childNodes);
 
     const withoutDiscount = document.createElement('span');
     withoutDiscount.setAttribute('data-store-render', '');
-    withoutDiscount.setAttribute('data-store-hide', 'it.option.price.discounted');
+    withoutDiscount.setAttribute('data-store-hide', 'it.option.price.ownDiscounted');
     withoutDiscount.textContent = 'BUY NOW';
 
     parent.append(withDiscount, withoutDiscount);
@@ -167,9 +167,9 @@ export default function decorate(block) {
       } else {
         let percentSelector = '';
         if (percentText) {
-          percentSelector = `<p class="save-green-pill" data-store-render data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility">${percentText.replace('0%', '<span class="prod-percent" data-store-render data-store-discount="percentage"></span>')}</p>`;
+          percentSelector = `<p class="save-green-pill" data-store-render data-store-hide="!it.option.price.ownDiscounted" data-store-hide-type="visibility">${percentText.replace('0%', '<span class="prod-percent" data-store-render data-store-discount="percentage"></span>')}</p>`;
         }
-        pricesDiv.innerHTML += `<div class="oldprice_percent"><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span> ${percentSelector}</div>`;
+        pricesDiv.innerHTML += `<div class="oldprice_percent"><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.ownDiscounted"></span> ${percentSelector}</div>`;
         pricesDiv.innerHTML += '<span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>';
       }
 
@@ -235,8 +235,8 @@ export default function decorate(block) {
         // replace in vpn box: X - VPN price, Y - VPN full price, Z - VPN discount
         const replaceData = {
           X: '<span data-store-render data-store-price="discounted||full"></span>',
-          Y: '<span data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span>',
-          Z: '<span data-store-render data-store-discount="percentage" data-store-hide="!it.option.price.discounted"></span>',
+          Y: '<span data-store-render data-store-price="full" data-store-hide="!it.option.price.ownDiscounted"></span>',
+          Z: '<span data-store-render data-store-discount="percentage" data-store-hide="!it.option.price.ownDiscounted"></span>',
         };
 
         let labelId = `checkboxVPN-${onSelectorClass}`;

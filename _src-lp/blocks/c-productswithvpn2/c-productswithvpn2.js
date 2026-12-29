@@ -52,17 +52,17 @@ export default function decorate(block) {
       // old price:
       pricesSections[0].innerHTML += "<span class='prod-oldprice' data-store-render data-store-price='full'></span>";
       pricesSections[0].setAttribute('data-store-render', '');
-      pricesSections[0].setAttribute('data-store-hide', '!it.option.price.discounted');
-      // vpn, shown while the VPN bundle is checked:
+      pricesSections[0].setAttribute('data-store-hide', '!it.option.price.ownDiscounted');
+      // vpn: never shown, as on the legacy engine, the total includes the VPN
       const showVpnBox = pricesSections[1];
       showVpnBox.className = 'show_vpn_box';
       showVpnBox.style.display = 'none';
-      showVpnBox.innerHTML += '<i><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span><span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>';
+      showVpnBox.innerHTML += '<i><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.ownDiscounted"></span><span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>';
       wrapChildrenWithStoreContext(showVpnBox.querySelector('i'), { ...VPN_BUNDLE, storeEvent: '' });
       // new price:
       pricesSections[2].innerHTML += "<span class='prod-save' data-store-render data-store-discount='value'></span>";
       pricesSections[2].setAttribute('data-store-render', '');
-      pricesSections[2].setAttribute('data-store-hide', '!it.option.price.discounted');
+      pricesSections[2].setAttribute('data-store-hide', '!it.option.price.ownDiscounted');
       // total:
       pricesSections[3].innerHTML += "<span class='prod-newprice' data-store-render data-store-price='discounted||full'></span>";
 
@@ -70,7 +70,7 @@ export default function decorate(block) {
       if (typeof bulinaText !== 'undefined') {
         const bulinaSplitted = bulinaText.split(',');
         // hidden until the store shows it, only when the product has a discount
-        let divBulina = `<div class="prod-percent green_bck_circle medium has${bulinaSplitted.length}txt" style="visibility: hidden" data-store-render data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility">`;
+        let divBulina = `<div class="prod-percent green_bck_circle medium has${bulinaSplitted.length}txt" style="visibility: hidden" data-store-render data-store-hide="!it.option.price.ownDiscounted" data-store-hide-type="visibility">`;
         bulinaSplitted.forEach((item, key) => {
           let newItem = item;
           if (item.indexOf('0%') !== -1) {
@@ -93,7 +93,7 @@ export default function decorate(block) {
       // adding vpn input checkbox
       const tableVpn = block.querySelector(`.c-productswithvpn2 > div:nth-child(${idx + 1}) table:nth-of-type(3)`);
       if (tableVpn.innerText.indexOf('0') !== -1) {
-        const vpnPrices = '<b><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span><span class="prod-newprice" data-store-render data-store-price="discounted||full"></span></b>';
+        const vpnPrices = '<b><span class="prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.ownDiscounted"></span><span class="prod-newprice" data-store-render data-store-price="discounted||full"></span></b>';
         const vpnDiv = document.createElement('div');
         vpnDiv.classList = 'vpn_box await-loader';
 
@@ -110,9 +110,6 @@ export default function decorate(block) {
           vpnDiv.innerHTML = vpnContent;
           // the label shows the prices of the VPN alone
           wrapChildrenWithStoreContext(vpnDiv.querySelector('label'), { ...VPN_BUNDLE, storeEvent: '' });
-          vpnDiv.querySelector('input').addEventListener('change', (e) => {
-            showVpnBox.style.display = e.target.checked ? 'block' : 'none';
-          });
 
           tableVpn.before(vpnDiv);
         }
