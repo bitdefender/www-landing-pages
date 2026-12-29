@@ -16,6 +16,7 @@ import {
   decorateButtons,
   decorateIcons,
   decorateSections,
+  unwrapListItemParagraphs,
   decorateBlocks,
   decorateTemplateAndTheme,
   waitForLCP,
@@ -145,6 +146,7 @@ export function decorateAnchorLinks(main) {
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  unwrapListItemParagraphs(main);
   decorateAnchorLinks(main);
   // hopefully forward compatible button decoration
   decorateButtons(main);
