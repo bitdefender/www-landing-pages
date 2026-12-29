@@ -175,7 +175,7 @@ header#headerBlue .user-avatar {
   justify-content: center;
   width: 43px;
   height: 43px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background-color: #006DFF;
   color: #fff;
   font-size: 0.875rem;
@@ -220,7 +220,7 @@ header .header .account-menu .account-menu__link {
   width: 100%;
   padding: 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 6px !important;
   background: none;
   color: #006eff;
   font: inherit;
