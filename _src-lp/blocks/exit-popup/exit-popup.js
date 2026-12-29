@@ -63,8 +63,10 @@ export default function decorate(block) {
     priceBox.innerHTML = `
       <div class="d-flex">
         <div>
-          <div class="d-flex" data-store-hide="!it.option.price.discounted">
-            <span class="prod-oldprice mr-2" data-store-render data-store-price="full"></span>
+          <div data-store-hide="!it.option.price.discounted">
+            <div class="d-flex">
+              <span class="prod-oldprice mr-2" data-store-render data-store-price="full"></span>
+            </div>
           </div>
           <div class="d-flex">
             <span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>

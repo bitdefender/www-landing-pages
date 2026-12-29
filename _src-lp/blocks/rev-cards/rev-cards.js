@@ -68,7 +68,7 @@ export default function decorate(block) {
       pricesDivRightCard.classList = 'prices_box await-loader d-flex flex-column justify-content-center';
       pricesDivRightCard.innerHTML = `<div class="me-2">
                                         <div class="d-inline-block save-box" data-store-hide="!it.option.price.discounted" data-store-hide-type="visibility">${savePillText} <span class="prod-percent" data-store-render data-store-discount="percentage"></span></div>
-                                        <span class="d-block my-2 prod-oldprice" data-store-render data-store-price="full" data-store-hide="!it.option.price.discounted"></span>
+                                        <div data-store-hide="!it.option.price.discounted"><span class="d-block my-2 prod-oldprice" data-store-render data-store-price="full"></span></div>
                                     </div>
                                     <div>
                                         <span class="prod-newprice" data-store-render data-store-price="discounted||full"></span>

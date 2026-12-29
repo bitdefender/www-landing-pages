@@ -1,12 +1,15 @@
 import { CampaignProductEvent, getReportedCampaign } from '../../_src-lp/scripts/campaign';
 
-const createOption = ({ requested, applied, type }) => ({
+const createOption = ({
+  requested, applied, type, alias = 'ps', name = 'Product',
+}) => ({
   getProduct: () => ({
     getRequestedCampaign: () => requested,
     getCampaign: () => applied,
     getCampaignType: () => type,
     getPlatformId: () => '1',
-    getName: () => 'Product',
+    getName: () => name,
+    getAlias: () => alias,
     getCurrency: () => 'USD',
   }),
   getVerifoneProductId: () => '',
@@ -34,5 +37,15 @@ describe('campaign.js', () => {
 
     expect(event).toBe('campaign product');
     expect(product.info[0]).toMatchObject({ ID: '1', basePrice: 100, discountCoupon });
+  });
+
+  it.each([
+    ['us_f', 'Bitdefender Ultimate Security Family'],
+    ['us_i', 'Bitdefender Ultimate Security Individual'],
+  ])('names the %s product %s', (alias, name) => {
+    const option = createOption({ alias, name: 'Bitdefender Ultimate Security Individual' });
+    const { product } = new CampaignProductEvent(option, 'info');
+
+    expect(product.info[0].name).toBe(name);
   });
 });

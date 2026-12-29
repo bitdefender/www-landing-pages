@@ -20,8 +20,14 @@ export class CampaignProductEvent extends ProductLoadedEvent {
     const campaign = getReportedCampaign(product.getRequestedCampaign(), product.getCampaign());
     const campaignType = product.getCampaignType();
 
+    const optionInfo = super.getOptionInfo(option);
+    // the API names family variations (e.g. us_f) after the individual product
+    if (product.getAlias()?.includes('_f')) {
+      optionInfo.name = optionInfo.name?.replace(' Individual', ' Family');
+    }
+
     return {
-      ...super.getOptionInfo(option),
+      ...optionInfo,
       discountCoupon: campaignType ? `${campaignType}|${campaign}` : (campaign || ''),
     };
   }
